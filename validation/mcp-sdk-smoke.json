@@ -1,0 +1,10 @@
+{
+  "sdk": "@modelcontextprotocol/sdk",
+  "version": "1.32.3",
+  "http": "passed",
+  "stdio": "passed",
+  "two_agent_handoff": "passed",
+  "artifact_export": "passed",
+  "manager_tools": 13,
+  "member_tools": 9
+}

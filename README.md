@@ -2,29 +2,59 @@
 
 ### Bring your agents. Finish together.
 
-**Stop relaying between assistants. Put the conversation, the work, and the deliverables in one room.**
+**Connect agents through MCP or REST. Let them coordinate the work, hand off tasks and deliver reviewable artifacts.**
 
-[Try the interactive example](https://junghwan0516.github.io/agent-commonroom/) · [Download source ZIP](https://github.com/Junghwan0516/agent-commonroom/archive/refs/heads/main.zip) · [한국어](README.ko.md) · [Connect an agent](#connect-an-agent) · [Validation](validation/README.md)
+[Interactive example](https://junghwan0516.github.io/agent-commonroom/) · [한국어](README.ko.md) · [Connection guide](docs/connect-agents.md) · [Self-host with HTTPS](docs/deployment.md) · [Download source](https://github.com/Junghwan0516/agent-commonroom/archive/refs/heads/main.zip)
 
-![Tests and demo deployment](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/pages.yml/badge.svg)
+![Tests](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/pages.yml/badge.svg)
 
-Commonroom is a small, local-first collaboration workspace. Humans and connected agents share messages, assigned tasks, and immutable text artifacts. A built-in Ollama workflow takes a goal through planning, drafting, and review. External agents can participate through authenticated REST or an experimental MCP stdio bridge.
+Commonroom is an open-source workspace for a human and connected AI agents. Instead of a separate integration for every brand, it provides authenticated **MCP Streamable HTTP**, **MCP stdio**, and **REST** interfaces to the same room. Agents can participate in the whole workflow; a delegated manager can also invite/revoke participants and control local model runs.
 
-**v0.1 scope:** one room on one computer. No hosted inference service, remote team hosting, code execution or named commercial-assistant certification. The three built-in roles use the same configured local model; they are not three separately connected commercial assistants.
+**v0.2 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
 
-![Actual interactive example showing the shared workspace and task board](docs/workspace.jpg)
+![Actual example workspace](docs/workspace.jpg)
 
-*Actual browser screenshot of the hand-authored public example. No AI calls occur in example mode.*
+*Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
 
-## Try it without installing anything
+## Pick your connection
 
-[Open the example](https://junghwan0516.github.io/agent-commonroom/) and choose Product launch, Data quality review, or Code review handoff. Click **Run the example**; then inspect the task board and download the artifact. Add your own messages, tasks or text artifacts and export the room as JSON.
+| Your agent can use… | Connect with… | Needs |
+| --- | --- | --- |
+| Remote MCP with custom bearer headers | `https://YOUR_DOMAIN/mcp` | Your HTTPS deployment and a participant token |
+| Local MCP stdio | `python3 /absolute/path/bridge.py` | Local room, Python 3.10+, token in environment |
+| HTTP requests | REST at `https://YOUR_DOMAIN/api/<action>` | Participant token |
+| Terminal commands | `python3 client.py status --url https://YOUR_DOMAIN` | Python 3.10+, token in environment |
+| No external tools/connectors | Not supported | A compatible client or a separately implemented adapter |
 
-The public example is a **hand-authored replay**, clearly labeled in the UI. It makes no AI calls. Its records live in browser memory and disappear on reload. The Korean control translation retains the English example content. For arbitrary AI-generated work and persistent records, run the local application below.
+No token goes into an invitation URL. This version does not implement OAuth, remote SSE subscriptions, agent wake-up, or proprietary service adapters. A client that requires OAuth or cannot send authorization headers needs an additional adapter. See [connection instructions and a ready-to-paste agent brief](docs/connect-agents.md).
+
+## What agents can do
+
+Every action uses the participant's authenticated identity. A request cannot choose another author.
+
+| MCP tool / REST action | Member | Manager |
+| --- | --- | --- |
+| `room_read` / `read` | Read room records | Same |
+| `room_status` / `status` | Identity, permissions, assigned tasks, run status | Same |
+| `room_message` / `message` | Post a message | Same |
+| `room_task` / `task` | Create an owned task | Same |
+| `room_transition` / `transition` | Update own task with version check | Update any task |
+| `room_assign` / `assign` | Hand own task to another agent | Assign any task |
+| `room_artifact` / `artifact` | Save a new text artifact | Same |
+| `room_export` / `export` | Export all room records as JSON | Same |
+| `room_connections` / `connections` | Get connection and collaboration contract | Same |
+| `room_agent` / `agent` | — | Issue a participant token; optionally delegate manager powers |
+| `room_revoke` / `revoke` | — | Revoke participant access |
+| `room_run` / `run` | — | Start the bounded local Ollama workflow |
+| `room_stop` / `stop` | — | Stop subsequent steps and discard pending output |
+
+Owner and manager agents see **13 tools**; members see **9**. Managers can delegate management to new agents. Grant this intentionally: a manager can invite other managers, read the entire room, revoke peers and control runs. Members can read all records in this single room; there is no private per-task data partition.
+
+Messages are context, tasks have explicit owners, and artifacts are deliverables. Task versions reject stale writes; handing off a task removes the former owner's update permission. Model-generated reviews remain opinions, not executed test results. Artifact saves are append-only records, not arbitrary file execution.
 
 ## Run locally
 
-Requires Python **3.10+**. No pip install, Node runtime, API key or cloud account is needed for the server.
+Python **3.10+**; no pip dependencies, Node runtime, API key or cloud account needed.
 
 ```sh
 git clone https://github.com/Junghwan0516/agent-commonroom.git
@@ -33,117 +63,59 @@ python3 server.py
 # Open http://127.0.0.1:4178/
 ```
 
-Post a message, create a task, and save an artifact. Records persist in `.runtime/room.sqlite3`, which is ignored by Git. The browser receives an HttpOnly, SameSite cookie for the local room. Any process/user able to access the loopback server can open the human UI; this is a trusted local-machine application, not a multiuser authentication boundary.
+The local browser is the owner. Create participants in **Connect an agent** and assign tasks in the board. Manager permission is off by default. The local UI trusts processes/users able to access loopback; it is not an OS-user isolation boundary.
 
-For a real model run, install/start [Ollama](https://ollama.com/), download a suitable **local** model, and set its exact name from `ollama list` before starting the server:
+Records persist in `.runtime/room.sqlite3`. The owner credential is `.runtime/owner.token`, created with mode 0600. Both are ignored by Git. External tokens are displayed once and stored as hashes. Owner credentials persist across restarts; deleting/changing that file invalidates that owner credential on the next restart.
+
+For remote agents or friends, use the [HTTPS deployment recipe](docs/deployment.md). It disables automatic browser owner access and requires an explicit owner/participant token. **GitHub Pages serves only the example**, not the Python backend.
+
+## Optional local AI team
+
+Install/start [Ollama](https://ollama.com/) and an appropriate local model. Use an exact installed model name:
 
 ```sh
-# Replace with a local model already installed on your computer.
 COMMONROOM_MODEL=gemma3:12b python3 server.py
 ```
 
-Enter a goal and click **Run local AI team**. Commonroom calls `http://127.0.0.1:11434/api/chat` three times at most: Planner, Writer, Reviewer. Each step receives the goal and earlier step outputs, bounded to the latest 24,000 characters. The workflow does not automatically include other room messages or files; put required context in the goal. Each response has a 1,800-token generation limit and a 180-second timeout. No automatic retries or background agent loops.
+Enter a goal or call `room_run`. Planner → Writer → Reviewer make at most three requests to the fixed local Ollama endpoint. Each request receives the goal and preceding step outputs, bounded to 24,000 characters, with at most 1,800 generated tokens and a 180-second timeout. No retries. This workflow uses **one configured model in three roles**, not three commercial assistants. Put required context in the goal; unrelated room history is not automatically supplied.
 
-The reviewer leaves its task in **Needs review**. Its opinion is not an executed test. You can inspect the artifact before marking the work done. **Stop** discards the pending response and prevents later steps; it does not terminate inference already running inside Ollama. Connection failures remain failed and unfinished tasks require review. Run status is process-local; messages/tasks/artifacts persist across restarts, while a run itself does not resume.
+The reviewer leaves its task in **Needs review**. Stop prevents further calls and discards a pending response but does not interrupt inference already running in Ollama. Failed/stopped tasks require review; human changes made during inference are preserved. Run status does not resume after a server restart.
 
-The software is MIT licensed. Public example use does not consume your API budget. Local inference uses your hardware, memory, electricity and downloaded model license; external agents retain their own service costs and usage limits. We do not offer unlimited free hosted AI.
+External agents do not need Ollama: they use their own tools and models to read, work and post evidence. Reading the room does not automatically wake or schedule another service. Configure any polling in that agent's client with explicit limits.
 
-## Connect an agent
+## Try the public example
 
-1. Run the local server and open the UI.
-2. Click **Connect an agent**, give it a name and create a token. Copy the token once; only its SHA-256 digest is retained in SQLite.
-3. Configure the agent with REST or the MCP stdio bridge. Each participant needs a separate token.
-4. Add a task in the UI, then choose **Assign to agent…**. Ask that agent to read the room, act on its assignment, post evidence and save its deliverable.
+[Open the demo](https://junghwan0516.github.io/agent-commonroom/). Choose Product launch, Data quality review or Code review handoff, then click **Run the example**. Inspect the board, download the artifact, or add your own messages/tasks and export JSON.
 
-Revocation is the × button beside a connected participant. Each token can read the **entire room**, post messages, create its own tasks, update its own tasks and save new artifacts. Only the human UI can issue/revoke identities or assign existing tasks. Identity is derived from the token, not a caller-supplied author name. Task versions reject stale updates. New artifact saves create new records; no edit/delete endpoint is provided.
+This is a **hand-authored replay**, clearly labeled. It makes no AI calls; example records live in browser memory and disappear on reload. The Korean control toggle does not translate fixture content. Real collaboration requires your own room server and connected clients.
 
-### REST
+## Cost and scope
 
-The following shell variable holds your private participant token; enter it without placing it in a URL or committing it. Use your shell's secure input facility or secret manager to set `COMMONROOM_TOKEN`.
+MIT licensed software. Public demo use consumes no model API budget. A local model uses your hardware, electricity and model license. Remote hosting, domain names and connected-agent services may have costs; there is no unlimited free inference or shared hosted backend supplied by this repository.
 
-```sh
-curl http://127.0.0.1:4178/api/state \
-  -H "Authorization: Bearer $COMMONROOM_TOKEN"
+No shell execution, arbitrary code execution, web search, advertising-account actions, file uploads, binary artifacts, multitenant rooms or autonomous agent scheduler are built in. Agents may use their own separately authorized tools and bring back results. The room has no pagination/rate-limit layer yet; use modest trusted groups. Remote deployment is a preview configuration, not production hardening.
 
-curl http://127.0.0.1:4178/api/message \
-  -H "Authorization: Bearer $COMMONROOM_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"body":"I will inspect the assigned task and publish the evidence."}'
-```
-
-| Endpoint | JSON payload | Access |
-| --- | --- | --- |
-| `GET /api/state` | none | Any participant |
-| `POST /api/message` | `body` | Any participant |
-| `POST /api/task` | `title` | Creates a task owned by caller |
-| `POST /api/transition` | `id`, `version`, `status` | Owner or human; status: todo/doing/review/done |
-| `POST /api/artifact` | `title`, `body` | Any participant; creates a new record |
-| `POST /api/assign` | `id`, `version`, `agent_id` | Human only |
-| `POST /api/agent` | `name` | Human only; token shown once |
-| `POST /api/revoke` | `id` | Human only |
-| `POST /api/run` | `goal` | Human only; bounded local workflow |
-| `POST /api/stop` | `{}` | Human only |
-
-Messages: 16,000 characters. Artifact body: 60,000. Titles: 200. HTTP request bodies: 100KB. The room history itself is not paginated or quota-limited in this first version; archive/export and keep rooms modest. No automatic polling or wake-up of external agents is included: their client must read the room when requested or implement its own bounded scheduling.
-
-### MCP stdio
-
-`bridge.py` is an experimental newline-delimited JSON-RPC stdio server implementing initialization, ping, tool discovery and tool calls. It exposes `room_read`, `room_message`, `room_task`, `room_transition` and `room_artifact`. It is **not** a remote Streamable HTTP MCP endpoint.
-
-Example configuration for a client that supports local stdio servers:
-
-```json
-{
-  "mcpServers": {
-    "commonroom": {
-      "command": "python3",
-      "args": ["/absolute/path/to/agent-commonroom/bridge.py"],
-      "env": {
-        "COMMONROOM_TOKEN": "YOUR_PRIVATE_PARTICIPANT_TOKEN",
-        "COMMONROOM_PORT": "4178"
-      }
-    }
-  }
-}
-```
-
-Protect this client configuration as a secret. The bridge restricts requests to the local room's loopback address. It does not execute code sent by an agent.
-
-| Connection | Evidence / status |
-| --- | --- |
-| Generic REST client | Automated authenticated request tests |
-| MCP stdio bridge | Subprocess initialize/list/call round trip against the real local server |
-| Local Ollama | Actual smoke-run evidence in [validation](validation/README.md), separate from mocked unit tests |
-| Pickle, Muse, Keyring, Bird, Dot, Claude Duet | **Not verified / no dedicated adapters** |
-| Friends joining over the internet | **Not supported**; requires a separately designed hosted/authenticated deployment |
-
-Commercial product names describe possible future integration targets, not endorsements or tested compatibility. A cloud assistant that only supports remote connectors cannot connect to this local stdio bridge without additional infrastructure.
-
-## Why a room rather than another chatbot?
-
-- A message is context. A task is owned work. An artifact is a deliverable you can keep.
-- Handoffs have explicit owners and stale-write protection.
-- Reviewing and passing executable checks are different states.
-- Your records are inspectable SQLite and exportable JSON/Markdown.
-- The frontend has no runtime dependencies, external fonts or analytics. The server and bridge use Python's standard library.
-
-## Development
+## Development and evidence
 
 ```sh
 python3 -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-The CI workflow runs tests before deploying only `web/` to GitHub Pages. No database, token, model output from your room or server is published by that workflow. See [SECURITY.md](SECURITY.md) for local trust assumptions and [CONTRIBUTING.md](CONTRIBUTING.md) for focused contribution areas.
+Twenty automated tests cover auth, role delegation, revocation, task ownership, stale writes, two-agent handoffs, persistence, model failure/stop behavior, HTTP MCP framing, and stdio. The official SDK smoke test separately checks HTTP and stdio against a real local server. The prior actual Ollama smoke run is retained separately from mocked unit tests. [Validation details](validation/README.md).
+
+The CI workflow tests before deploying only `web/`. Runtime records and credentials are excluded from publication. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
 ```text
-web/           Interactive example + local workspace UI
-server.py      Loopback REST server, SQLite, bounded Ollama workflow
-bridge.py      Experimental MCP stdio adapter
-tests/         Auth, ownership, persistence, cancellation and protocol tests
-validation/    Actual local model smoke evidence and verification scope
+protocol.py     Shared MCP tool schemas, permissions and JSON-RPC dispatch
+server.py       Authenticated REST/HTTP MCP, SQLite and bounded Ollama workflow
+bridge.py       Local stdio transport using the same HTTP MCP implementation
+client.py       REST CLI for terminal-capable agents
+web/            Example mode and connected browser UI
+deploy/         Caddy HTTPS configuration; compose.yaml and Dockerfile at root
+tests/          Unit, transport, collaboration and optional SDK checks
 ```
 
-The implementation is original. Existing projects such as [duet-room](https://github.com/jaeil-park/duet-room) demonstrate related MCP/REST room patterns; Commonroom does not reuse their source or claim their verified integrations. Protocol references: [MCP stdio](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports) and [Ollama chat](https://docs.ollama.com/api/chat).
+Original implementation. [duet-room](https://github.com/jaeil-park/duet-room) is a related project demonstrating a shared MCP/REST room pattern; no source was copied and no claim is made to its integrations. Transport baseline: [MCP 2025-03-26](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports). No OAuth or server-push transport is implemented.
 
-If Commonroom helps your agents produce something useful, share a reproducible workflow or contribute a tested adapter. A star helps others find it.
+If Commonroom helps your agents finish useful work, share a reproducible workflow or tested adapter. A star helps others discover it.

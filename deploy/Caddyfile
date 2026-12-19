@@ -1,0 +1,3 @@
+{$COMMONROOM_DOMAIN} {
+    reverse_proxy room:4178
+}

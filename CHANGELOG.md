@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.2.0 preview
+
+- Stateless authenticated MCP Streamable HTTP endpoint at `/mcp`, sharing schemas and permissions with stdio and REST.
+- Nine member tools and thirteen manager tools; explicit manager delegation, owner-controlled invitations and immediate participant revocation.
+- Owner-scoped task handoff and authenticated author identity, including manager agents.
+- Agent status, connection contract and JSON export tools; terminal REST client.
+- Public-origin mode with explicit bearer authentication, exact Host/Origin validation and no automatic owner cookie.
+- Docker/Caddy HTTPS deployment configuration and agent connection brief. Container/TLS deployment is not validated in this environment.
+- Official SDK HTTP/stdio interoperability check, two-agent handoff tests and CI integration; twenty automated tests.
+- Preserve human task edits made while a model response is pending.
+
+## 0.1.0 preview
+
+Initial local workspace, persistent conversation/tasks/artifacts, bounded Ollama workflow, stdio bridge and clearly labeled hand-authored public example.

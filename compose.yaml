@@ -1,0 +1,26 @@
+services:
+  room:
+    build: .
+    environment:
+      COMMONROOM_PUBLIC_ORIGIN: https://${COMMONROOM_DOMAIN:?Set COMMONROOM_DOMAIN in your environment}
+    volumes:
+      - room_data:/data
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      COMMONROOM_DOMAIN: ${COMMONROOM_DOMAIN:?Set COMMONROOM_DOMAIN in your environment}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - room
+    restart: unless-stopped
+volumes:
+  room_data:
+  caddy_data:
+  caddy_config:

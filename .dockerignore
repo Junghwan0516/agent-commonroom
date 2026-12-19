@@ -1,0 +1,6 @@
+.git
+.runtime
+.env
+.env.*
+__pycache__
+*.pyc

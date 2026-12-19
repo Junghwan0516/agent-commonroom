@@ -9,6 +9,8 @@ import secrets
 import sqlite3
 import threading
 import time
+from urllib.parse import urlparse
+from protocol import dispatch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
@@ -26,6 +28,9 @@ class Room:
         CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY,title TEXT,owner TEXT,status TEXT,version INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS artifacts(id INTEGER PRIMARY KEY,title TEXT,body TEXT,author TEXT,created REAL);
         ''')
+        if 'manager' not in [r['name'] for r in self.db.execute('PRAGMA table_info(agents)')]:
+            self.db.execute('ALTER TABLE agents ADD COLUMN manager INTEGER NOT NULL DEFAULT 0')
+            self.db.commit()
         self.run = None
         self.cancel = threading.Event()
 
@@ -36,7 +41,7 @@ class Room:
         with self.lock:
             return {"messages": self.rows('messages'), "tasks": self.rows('tasks'),
                     "artifacts": self.rows('artifacts'), "agents": [
-                        {"id": r['id'], "name": r['name']} for r in self.rows('agents')],
+                        {"id": r['id'], "name": r['name'], "manager": bool(r['manager'])} for r in self.rows('agents')],
                     "run": dict(self.run) if self.run else None,
                     "model": os.environ.get('COMMONROOM_MODEL', '')}
 
@@ -47,6 +52,11 @@ class Room:
                 if hmac.compare_digest(row['hash'], digest):
                     return row['id'], row['name']
         return None
+
+    def manager(self, agent_id):
+        with self.lock:
+            row = self.db.execute('SELECT manager FROM agents WHERE id=?', (agent_id,)).fetchone()
+            return bool(row and row['manager'])
 
     def apply(self, action, data, actor, admin=False):
         with self.lock:
@@ -71,7 +81,7 @@ class Room:
                 if not admin and task['owner'] != actor:
                     raise ValueError('Only the task owner can update this task')
                 self.db.execute('UPDATE tasks SET status=?,version=version+1 WHERE id=?', (status, task['id']))
-            elif action == 'assign' and admin:
+            elif action == 'assign':
                 owner_id = data.get('agent_id')
                 agent = self.db.execute('SELECT * FROM agents WHERE id=?', (owner_id,)).fetchone()
                 if not agent:
@@ -79,6 +89,8 @@ class Room:
                 task = self.db.execute('SELECT * FROM tasks WHERE id=?', (data.get('id'),)).fetchone()
                 if not task or task['version'] != data.get('version'):
                     raise ValueError('Task changed. Refresh before assigning.')
+                if not admin and task['owner'] != actor:
+                    raise ValueError('Only the task owner or a manager can hand off this task')
                 owner = agent['name'] + ' [' + agent['id'] + ']'
                 self.db.execute('UPDATE tasks SET owner=?,version=version+1 WHERE id=?', (owner, task['id']))
             elif action == 'artifact':
@@ -87,8 +99,11 @@ class Room:
             elif action == 'agent' and admin:
                 token = secrets.token_urlsafe(32)
                 agent_id = secrets.token_hex(8)
-                self.db.execute('INSERT INTO agents VALUES(?,?,?)',
-                                (agent_id, text('name', 60), hashlib.sha256(token.encode()).hexdigest()))
+                manager = data.get('manager', False)
+                if type(manager) is not bool:
+                    raise ValueError('manager must be a boolean')
+                self.db.execute('INSERT INTO agents(id,name,hash,manager) VALUES(?,?,?,?)',
+                                (agent_id, text('name', 60), hashlib.sha256(token.encode()).hexdigest(), int(manager)))
                 self.db.commit()
                 return {"token": token, "id": agent_id}
             elif action == 'revoke' and admin:
@@ -98,7 +113,7 @@ class Room:
             self.db.commit()
             return {"ok": True}
 
-    def start(self, goal):
+    def start(self, goal, actor="You"):
         if not isinstance(goal, str) or not goal.strip() or len(goal) > 8000:
             raise ValueError('Enter a goal under 8,000 characters')
         model = os.environ.get('COMMONROOM_MODEL', '')
@@ -108,11 +123,17 @@ class Room:
             if self.run and self.run['status'] == 'running':
                 raise ValueError('A run is already active')
             self.cancel.clear()
-            self.apply('message', {"body": goal}, 'You')
+            self.apply('message', {"body": goal}, actor)
             self.run = {"status": "running", "step": 0, "limit": 3, "model": model,
                         "started": time.time(), "error": None}
         threading.Thread(target=self.work, args=(goal, model), daemon=True).start()
         return {"ok": True}
+
+    def finish_task(self, task_id, role, status):
+        with self.lock:
+            task = self.db.execute('SELECT * FROM tasks WHERE id=?', (task_id,)).fetchone()
+            if task and task['owner'] == role and task['version'] == 1 and task['status'] == 'doing':
+                self.apply('transition', {'id': task_id, 'version': 1, 'status': status}, role)
 
     def work(self, goal, model):
         context = goal
@@ -120,8 +141,8 @@ class Room:
             for i, role in enumerate(('Planner', 'Writer', 'Reviewer')):
                 if self.cancel.is_set():
                     break
-                self.apply('task', {"title": role + ': ' + goal[:140]}, role)
                 with self.lock:
+                    self.apply('task', {"title": role + ': ' + goal[:140]}, role)
                     task = self.rows('tasks')[-1]
                 self.apply('transition', {"id": task['id'], "version": 0, "status": 'doing'}, role)
                 instruction = {
@@ -142,12 +163,12 @@ class Room:
                 if not isinstance(output, str) or not output.strip():
                     raise ValueError('Model returned no text')
                 if self.cancel.is_set():
-                    self.apply('transition', {"id": task['id'], "version": 1, "status": 'review'}, role)
+                    self.finish_task(task['id'], role, 'review')
                     self.apply('message', {"body": 'Stopped by user. Output discarded; unfinished task needs review.'}, role)
                     break
                 self.apply('message', {"body": output[:16000]}, role)
                 self.apply('artifact', {"title": role + ' output', "body": output[:60000]}, role)
-                self.apply('transition', {"id": task['id'], "version": 1, "status": 'review' if role == 'Reviewer' else 'done'}, role)
+                self.finish_task(task['id'], role, 'review' if role == 'Reviewer' else 'done')
                 context += '\n\n' + role + ':\n' + output
                 with self.lock:
                     self.run['step'] = i + 1
@@ -155,13 +176,18 @@ class Room:
                 self.run['status'] = 'stopped' if self.cancel.is_set() else 'complete'
         except Exception:
             if 'task' in locals():
-                self.apply('transition', {"id": task['id'], "version": 1, "status": 'review'}, role)
+                self.finish_task(task['id'], role, 'review')
             with self.lock:
                 self.run['status'] = 'failed'
                 self.run['error'] = 'Model request failed. Check Ollama, model availability and timeout. No automatic retry.'
 
 
-def make_handler(room, human_token, port):
+def make_handler(room, human_token, port, public_origin=None):
+    public = urlparse(public_origin) if public_origin else None
+    if public and (public.scheme != 'https' or not public.netloc or public.path not in ('', '/') or public.query or public.fragment or public.username):
+        raise ValueError('public origin must be an HTTPS origin without a path or credentials')
+    origin = public_origin.rstrip('/') if public_origin else None
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -172,6 +198,8 @@ def make_handler(room, human_token, port):
             self.send_header('Content-Type', kind)
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
+            if code == 405:
+                self.send_header('Allow', 'POST')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
             if cookie:
@@ -180,73 +208,133 @@ def make_handler(room, human_token, port):
             self.wfile.write(body)
 
         def valid_host(self):
-            return self.headers.get('Host') in ('127.0.0.1:' + str(port), 'localhost:' + str(port))
+            allowed = (public.netloc,) if public else ('127.0.0.1:' + str(port), 'localhost:' + str(port))
+            return self.headers.get('Host') in allowed
+
+        def valid_origin(self):
+            value = self.headers.get('Origin')
+            return not value or value in ((origin,) if public else ('http://127.0.0.1:' + str(port), 'http://localhost:' + str(port)))
 
         def auth(self):
-            cookie = self.headers.get('Cookie', '')
-            for part in cookie.split(';'):
-                if part.strip() == 'commonroom=' + human_token:
-                    return 'human', 'You', True
-            identity = room.identity(self.headers.get('Authorization', '').removeprefix('Bearer '))
-            return (*identity, False) if identity else None
+            token = self.headers.get('Authorization', '').removeprefix('Bearer ')
+            if token and hmac.compare_digest(token.encode(), human_token.encode()):
+                return 'human', 'You', True
+            if not public and not self.headers.get('Authorization'):
+                for part in self.headers.get('Cookie', '').split(';'):
+                    if part.strip() == 'commonroom=' + human_token:
+                        return 'human', 'You', True
+            identity = room.identity(token)
+            return (*identity, room.manager(identity[0])) if identity else None
+
+        def actor(self, identity):
+            return identity[1] + (' [' + identity[0] + ']' if identity[0] != 'human' else '')
+
+        def execute(self, action, data, identity):
+            actor, admin = self.actor(identity), identity[2]
+            if action == 'read':
+                return dict(room.state(), self_id=identity[0], self_name=identity[1], manager=admin)
+            if action == 'status':
+                state = room.state()
+                return {'id': identity[0], 'name': identity[1], 'manager': admin,
+                        'assigned_tasks': [t for t in state['tasks'] if t['owner'] == actor], 'run': state['run']}
+            if action == 'export':
+                return {'format': 'commonroom/1', 'mode': 'connected', **room.state()}
+            if action == 'connections':
+                return {'mcp_http': '/mcp', 'mcp_stdio': 'python3 bridge.py', 'rest': '/api/<action>',
+                        'authentication': 'Authorization: Bearer PARTICIPANT_TOKEN',
+                        'workflow': 'Read room_status and room_read, create/accept tasks, send evidence, save artifact, hand off to next participant with room_assign.',
+                        'scheduling': 'No server-initiated wake-up. Configure a bounded schedule in the agent client if supported.',
+                        'privileges': 'Managers may invite/revoke participants and start/stop local workflows. All writes use token identity.'}
+            if action in ('run', 'stop'):
+                if not admin:
+                    raise ValueError('Manager permission required')
+                if action == 'run':
+                    return room.start(data.get('goal'), actor)
+                room.cancel.set()
+                return {'ok': True}
+            return room.apply(action, data, actor, admin)
 
         def do_GET(self):
-            if not self.valid_host():
-                return self.send(403, {"error": 'Invalid host'})
+            if not self.valid_host() or not self.valid_origin():
+                return self.send(403, {'error': 'Host or Origin not allowed'})
             if self.path == '/api/state':
+                identity = self.auth()
+                if not identity:
+                    return self.send(401, {'error': 'Authentication required'})
+                return self.send(200, self.execute('read', {}, identity))
+            if self.path == '/mcp':
                 if not self.auth():
-                    return self.send(401, {"error": 'Authentication required'})
-                return self.send(200, room.state())
+                    return self.send(401, {'error': 'Bearer token required'})
+                return self.send(405, {'error': 'This stateless MCP endpoint uses POST; no SSE stream'})
             files = {'/': ('index.html', 'text/html; charset=utf-8'),
                      '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                      '/style.css': ('style.css', 'text/css; charset=utf-8')}
             if self.path not in files:
-                return self.send(404, {"error": 'Not found'})
+                return self.send(404, {'error': 'Not found'})
             name, kind = files[self.path]
-            return self.send(200, (ROOT / 'web' / name).read_bytes(), kind, cookie=self.path == '/')
+            body = (ROOT / 'web' / name).read_bytes()
+            if self.path == '/':
+                body = body.replace(b'<head>', b'<head><meta name="commonroom-server" content="true">')
+            return self.send(200, body, kind, cookie=self.path == '/' and not public)
 
         def do_POST(self):
-            if not self.valid_host():
-                return self.send(403, {"error": 'Invalid host'})
-            origin = self.headers.get('Origin')
-            if origin and origin not in ('http://127.0.0.1:' + str(port), 'http://localhost:' + str(port)):
-                return self.send(403, {"error": 'Cross-origin request blocked'})
+            if not self.valid_host() or not self.valid_origin():
+                return self.send(403, {'error': 'Host or Origin not allowed'})
             identity = self.auth()
             if not identity:
-                return self.send(401, {"error": 'Authentication required'})
+                return self.send(401, {'error': 'Bearer token required'})
             if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
-                return self.send(415, {"error": 'JSON required'})
+                return self.send(415, {'error': 'JSON required'})
             try:
                 length = int(self.headers.get('Content-Length', '0'))
                 if not 0 < length <= 100000:
                     raise ValueError('Request must be under 100KB')
                 data = json.loads(self.rfile.read(length))
+                if self.path == '/mcp':
+                    accept = self.headers.get('Accept', '')
+                    if 'application/json' not in accept or 'text/event-stream' not in accept:
+                        return self.send(406, {'error': 'Accept must include application/json and text/event-stream'})
+                    invoke = lambda action, args: self.execute(action, args, identity)
+                    if isinstance(data, list):
+                        if not data or len(data) > 20:
+                            raise ValueError('Batch must have 1 to 20 messages')
+                        responses = [dispatch(m, invoke, identity[2]) for m in data]
+                        result = [r for r in responses if r is not None]
+                        return self.send(200, result) if result else self.send(202, b'')
+                    result = dispatch(data, invoke, identity[2])
+                    return self.send(200, result) if result is not None else self.send(202, b'')
                 if not isinstance(data, dict):
                     raise ValueError('JSON object required')
-                actor = identity[1] + (' [' + identity[0] + ']' if not identity[2] else '')
-                if self.path == '/api/run' and identity[2]:
-                    result = room.start(data.get('goal'))
-                elif self.path == '/api/stop' and identity[2]:
-                    room.cancel.set()
-                    result = {"ok": True}
-                elif self.path.startswith('/api/'):
-                    result = room.apply(self.path[5:], data, actor, identity[2])
-                else:
-                    return self.send(404, {"error": 'Not found'})
-                self.send(200, result)
+                if not self.path.startswith('/api/'):
+                    return self.send(404, {'error': 'Not found'})
+                self.send(200, self.execute(self.path[5:], data, identity))
             except (ValueError, TypeError, KeyError, sqlite3.Error) as error:
-                self.send(400, {"error": str(error)[:200]})
+                self.send(400, {'error': str(error)[:200]})
     return Handler
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int, default=4178)
+    parser.add_argument('--host', default='127.0.0.1', choices=['127.0.0.1', '0.0.0.0'])
+    parser.add_argument('--public-origin', default=os.environ.get('COMMONROOM_PUBLIC_ORIGIN'))
     args = parser.parse_args()
-    runtime = ROOT / '.runtime'
+    if args.host != '127.0.0.1' and not args.public_origin:
+        parser.error('--host 0.0.0.0 requires --public-origin https://your-domain')
+    runtime = Path(os.environ.get('COMMONROOM_DATA_DIR', str(ROOT / '.runtime')))
     runtime.mkdir(mode=0o700, exist_ok=True)
     room = Room(runtime / 'room.sqlite3')
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), make_handler(room, secrets.token_urlsafe(32), args.port))
+    owner_file = runtime / 'owner.token'
+    if not owner_file.exists():
+        with owner_file.open('x') as f:
+            os.chmod(owner_file, 0o600)
+            f.write(secrets.token_urlsafe(32))
+    owner_token = owner_file.read_text().strip()
+    if len(owner_token) < 32:
+        raise ValueError('Invalid owner token file')
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(room, owner_token, args.port, args.public_origin))
+    if args.public_origin:
+        print('HTTPS proxy origin: ' + args.public_origin + '; owner credential: ' + str(owner_file), flush=True)
     print('Commonroom: http://127.0.0.1:' + str(args.port), flush=True)
     try:
         server.serve_forever()

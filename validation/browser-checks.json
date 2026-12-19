@@ -9,5 +9,11 @@
     "korean_controls": "passed",
     "mobile_390px_no_horizontal_overflow": "passed"
   },
-  "scope": "Browser interaction against local server and static preview; named commercial agents unverified."
+  "scope": "Browser interaction against local server and static preview; named commercial agents unverified.",
+  "v0.2_checks": {
+    "local_owner_detected": "passed",
+    "management_grant_checkbox_visible_and_unchecked": "passed",
+    "http_mcp_connection_instructions": "passed",
+    "browser_console_errors": "none observed"
+  }
 }

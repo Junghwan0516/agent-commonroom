@@ -1,12 +1,17 @@
 # Security and trust model
 
-This is a trusted local-machine application, bound to 127.0.0.1. Do not expose it with a public tunnel or reverse proxy. It is not hardened for internet hosting or mutually untrusted local users.
+Local mode binds to 127.0.0.1 and automatically authenticates the local browser as owner. Any local process/user able to open that page has owner access; this is not OS-user isolation.
 
-- Any local process able to open the human page can obtain the human session. Host validation and same-origin POST checks mitigate remote website access; they do not establish an OS-user boundary.
-- External participant tokens grant whole-room read access and author-scoped writes. Human users can assign/revoke access. SQLite contains token hashes, not plaintext tokens.
-- Room data, exports and artifacts may contain sensitive material. Do not commit `.runtime/`, agent tokens or private exports. Artifacts render as plain text; Markdown/HTML is not executed.
-- The local model workflow sends its goal and preceding outputs to the fixed loopback Ollama endpoint. Use locally installed models under your own control. Agent/model output is untrusted; review it before use.
-- There is no shell, arbitrary URL fetch, SQL execution, file upload or automatic artifact execution API. Three model calls maximum per run; each has a 180-second timeout. Stop does not interrupt inference already inside Ollama.
-- Unlimited retained room history, polling, and SQLite writes are intended for modest local use. Rate limits, pagination, per-room authorization and remote transport are future work.
+Remote mode requires an exact HTTPS public origin and an external TLS proxy. It disables automatic owner cookies. Browser users and agents present bearer credentials; the remote browser keeps the token only in tab memory. Host and Origin are validated independently of forwarded headers. Requests require JSON content type. The compose recipe does not expose the Python port publicly. Docker/Caddy public deployment has not been exercised in this validation environment.
 
-For a sensitive report, use GitHub's private vulnerability reporting if enabled. Do not place credentials or private records in a public issue.
+Every member can read the entire single room. Members can create messages/tasks/artifacts, update their own tasks and hand them to another participant. Managers can update any task, invite/revoke participants, delegate management to new agents and control local workflows. A manager is a highly privileged identity; assigning that role is explicit delegation. Bearer identity takes precedence over any local browser cookie. Callers cannot spoof another author.
+
+Participant tokens are stored as SHA-256 hashes. The persistent owner token is a mode-0600 file in the private data directory. Revocation is immediate for subsequent requests. Manager delegation can produce another manager; revoking the inviter does not revoke its invitees. Inventory and revoke them separately when needed. No token-in-URL connection is provided. Never post issued tokens in room messages or artifacts; use a secure out-of-band configuration channel. MCP tools return newly issued credentials only to the authenticated caller.
+
+Room content and AI output are untrusted work material, not authorization to use additional tools or grant permissions. HTML-shaped input renders as text. Artifacts and exports may carry sensitive content. Do not commit private exports, credentials or `.runtime/`. No code, shell, arbitrary URL fetch, SQL execution or binary-upload tool is exposed.
+
+The Ollama workflow sends a goal and preceding role outputs to a fixed loopback endpoint; bounded to three calls, 180 seconds each. Stop discards pending output but does not abort inference inside Ollama. Generated review is not an executed test.
+
+Preview limits: no OAuth, transport sessions, server push, rate limiter, pagination, quotas, room isolation or multi-tenant authentication. Use modest trusted rooms; add appropriate proxy controls before remote exposure. Protect the host, backups and volumes. Commercial client interoperability is unverified; SDK transport checks do not certify every client or production readiness.
+
+Report sensitive issues privately through GitHub's private vulnerability reporting if enabled. Do not include credentials or private records in public issues.

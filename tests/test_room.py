@@ -143,7 +143,7 @@ class HTTPTests(unittest.TestCase):
         result = subprocess.run([sys.executable, 'bridge.py'], input='\n'.join(map(json.dumps, requests))+'\n', text=True, capture_output=True, env=env, check=True)
         responses = [json.loads(line) for line in result.stdout.splitlines()]
         self.assertEqual(len(responses), 4)
-        self.assertEqual(len(responses[1]['result']['tools']), 5)
+        self.assertEqual(len(responses[1]['result']['tools']), 9)
         state = json.loads(responses[-1]['result']['content'][0]['text'])
         self.assertEqual(state['messages'][0]['body'], 'Hello via bridge')
         self.assertIn(agent['id'], state['messages'][0]['author'])

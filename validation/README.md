@@ -1,9 +1,17 @@
 # Validation evidence
 
-The automated suite covers local authentication, cross-origin/Host checks, token revocation, task ownership, stale versions, task assignment, immutable artifact records, persistence, failed/stopped model requests and a subprocess MCP stdio round trip against the HTTP server.
+## v0.2
 
-Ollama workflow unit tests use an explicit mocked transport. They establish orchestration behavior, not model quality. `ollama-smoke.json` separately records an actual three-step request to an installed local model, including the output and elapsed time. It does not demonstrate commercial-assistant interoperability or successful executable tests of generated content.
+Twenty automated tests cover local/remote-mode authorization, exact Host/Origin checks, explicit bearer identity, manager delegation, member escalation denial, token revocation, ownership and stale-write rejection, two-participant task handoff, immutable artifacts, persistence, model failure/stop, preserved human edits, MCP initialization/discovery/calls, notifications, batching, malformed arguments and the stdio subprocess bridge.
 
-Browser validation exercises message persistence, task creation, artifact creation/download, the public example, responsive layout and the Korean control toggle. The public example is hand-authored.
+`mcp-sdk-smoke.json` records an independent-client smoke check using the official `@modelcontextprotocol/sdk` v1.32.3. It connects over Streamable HTTP and stdio, discovers role-specific tools, invites two participants, hands off a task and exports an artifact against the actual Python HTTP server. Tokens and room state are test fixtures, not live credentials. It checks the supported 2025-03-26 protocol baseline, not every newer MCP feature.
 
-No named commercial assistant, remote friend connection or remote MCP transport has been certified. No adoption or superiority claim is supported.
+To reproduce that check, install `@modelcontextprotocol/sdk@1.32.3` into a separate directory, point `COMMONROOM_SDK_DIR` to its package directory, and run `python3 tests/run_sdk_check.py`. The runner creates an isolated in-memory room and disposable credentials, launches the SDK test, then tears it down. CI performs the same check. Runtime code has no SDK dependency.
+
+Public-mode tests model a proxy-to-server boundary with explicit Host/Origin headers. Docker is unavailable in this validation environment, so the Docker build, Caddy TLS issuance and public host deployment remain unverified. No named commercial assistant or real remote-account connector was exercised. There is no project-hosted shared backend.
+
+## v0.1 retained evidence
+
+`ollama-smoke.json` is an actual three-step call to an installed local gemma3:12b model, including output and elapsed time. Unit tests use an explicitly mocked Ollama transport and do not measure model quality.
+
+`browser-checks.json` records the original browser checks: persistent local messages, task and artifact creation, artifact download, the hand-authored example, responsive layout, Korean controls and JSON export. The earlier screenshot and example remain illustrative of the UI, not proof of external-agent connections.
