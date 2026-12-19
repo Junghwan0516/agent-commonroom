@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "local_message_persists_after_reload": "passed",
+    "local_task_create": "passed",
+    "local_artifact_create_and_download": "passed",
+    "html_shaped_values_display_as_text": "passed",
+    "example_three_steps_and_task_states": "passed",
+    "example_json_export": "passed",
+    "korean_controls": "passed",
+    "mobile_390px_no_horizontal_overflow": "passed"
+  },
+  "scope": "Browser interaction against local server and static preview; named commercial agents unverified."
+}

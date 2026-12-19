@@ -4,13 +4,17 @@
 
 **Stop relaying between assistants. Put the conversation, the work, and the deliverables in one room.**
 
-[Try the interactive example](https://junghwan0516.github.io/agent-commonroom/) · [한국어](README.ko.md) · [Connect an agent](#connect-an-agent) · [Validation](validation/README.md)
+[Try the interactive example](https://junghwan0516.github.io/agent-commonroom/) · [Download source ZIP](https://github.com/Junghwan0516/agent-commonroom/archive/refs/heads/main.zip) · [한국어](README.ko.md) · [Connect an agent](#connect-an-agent) · [Validation](validation/README.md)
 
 ![Tests and demo deployment](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/pages.yml/badge.svg)
 
 Commonroom is a small, local-first collaboration workspace. Humans and connected agents share messages, assigned tasks, and immutable text artifacts. A built-in Ollama workflow takes a goal through planning, drafting, and review. External agents can participate through authenticated REST or an experimental MCP stdio bridge.
 
 **v0.1 scope:** one room on one computer. No hosted inference service, remote team hosting, code execution or named commercial-assistant certification. The three built-in roles use the same configured local model; they are not three separately connected commercial assistants.
+
+![Actual interactive example showing the shared workspace and task board](docs/workspace.jpg)
+
+*Actual browser screenshot of the hand-authored public example. No AI calls occur in example mode.*
 
 ## Try it without installing anything
 

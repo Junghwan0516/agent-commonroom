@@ -2,7 +2,7 @@
 
 **각자의 AI와 함께, 결과물까지.** 대화·담당 작업·결과물을 한 작업실에 모으는 로컬 우선 오픈소스입니다.
 
-[설치 없는 체험](https://junghwan0516.github.io/agent-commonroom/) · [전체 연결 가이드](README.md#connect-an-agent)
+[설치 없는 체험](https://junghwan0516.github.io/agent-commonroom/) · [소스 ZIP 다운로드](https://github.com/Junghwan0516/agent-commonroom/archive/refs/heads/main.zip) · [전체 연결 가이드](README.md#connect-an-agent)
 
 ## 먼저 체험하기
 
