@@ -6,5 +6,6 @@
   "two_agent_handoff": "passed",
   "artifact_export": "passed",
   "manager_tools": 13,
-  "member_tools": 9
+  "member_tools": 9,
+  "annotations": "four explicit booleans on every discovered HTTP and stdio tool"
 }

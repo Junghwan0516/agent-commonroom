@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Explicit read-only, destructive, idempotent and open-world hints on every MCP tool, matching handler behavior.
+- Annotation and behavior regression coverage; shared metadata reaches HTTP and stdio clients.
+- Link the third-party M8ven assessment badge without treating its grade or publisher verification as a security guarantee.
+
 ## 0.2.0 preview
 
 - Stateless authenticated MCP Streamable HTTP endpoint at `/mcp`, sharing schemas and permissions with stdio and REST.

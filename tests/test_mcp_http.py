@@ -48,6 +48,36 @@ class MCPTests(unittest.TestCase):
         with self.assertRaises(HTTPError):
             self.request({'name': 'Escalate', 'manager': True}, path='/api/agent')
 
+    def test_discovery_explicit_boolean_behavior_hints(self):
+        _, response = self.request({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}, self.manager['token'])
+        tools = {t['name']: t for t in response['result']['tools']}
+        expected = {'readOnlyHint','destructiveHint','idempotentHint','openWorldHint'}
+        self.assertEqual(len(tools), 13)
+        for tool in tools.values():
+            self.assertEqual(set(tool['annotations']), expected)
+            self.assertTrue(all(type(v) is bool for v in tool['annotations'].values()))
+        self.assertTrue(tools['room_read']['annotations']['readOnlyHint'])
+        self.assertTrue(tools['room_revoke']['annotations']['destructiveHint'])
+        self.assertFalse(tools['room_agent']['annotations']['idempotentHint'])
+        self.assertTrue(tools['room_run']['annotations']['openWorldHint'])
+        self.assertTrue(tools['room_run']['annotations']['destructiveHint'])
+        self.assertFalse(tools['room_stop']['annotations']['openWorldHint'])
+
+    def test_hinted_reads_do_not_mutate_records(self):
+        before = self.room.state()
+        for action in ('read', 'status', 'export', 'connections'):
+            self.call(action)
+            self.call(action)
+        self.assertEqual(before, self.room.state())
+
+    def test_append_and_revoke_repeat_behavior(self):
+        for _ in range(2):
+            self.call('message', {'body': 'Same input'})
+        self.assertEqual(len(self.room.state()['messages']), 2)
+        for _ in range(2):
+            self.call('revoke', {'id': self.member['id']}, self.manager['token'])
+        self.assertIsNone(self.room.identity(self.member['token']))
+
     def test_two_agent_handoff_artifact_export_and_revoke(self):
         writer = self.member
         reviewer = self.call('agent', {'name': 'Reviewer'}, self.manager['token'])

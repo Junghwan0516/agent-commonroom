@@ -12,7 +12,9 @@ async function connect(token){const client=new Client({name:'commonroom-sdk-chec
 async function call(c,name,args={}){const r=await c.callTool({name:'room_'+name,arguments:args});assert(!r.isError,JSON.stringify(r));return JSON.parse(r.content[0].text);}
 try{
  const owner=await connect(process.env.COMMONROOM_TOKEN);
- assert.equal((await owner.listTools()).tools.length,13);
+ const discovered=(await owner.listTools()).tools;
+ assert.equal(discovered.length,13);
+ for(const t of discovered)for(const key of ['readOnlyHint','destructiveHint','idempotentHint','openWorldHint'])assert.equal(typeof t.annotations?.[key],'boolean');
  const a=await call(owner,'agent',{name:'SDK writer'});
  const b=await call(owner,'agent',{name:'SDK reviewer'});
  const writer=await connect(a.token), reviewer=await connect(b.token);
@@ -26,7 +28,7 @@ try{
  assert.equal((await call(owner,'export')).artifacts.length,1);
  const stdio=new Client({name:'commonroom-stdio-check',version:'1.0.0'});clients.push(stdio);
  await stdio.connect(new StdioClientTransport({command:process.env.COMMONROOM_PYTHON,args:[resolve('bridge.py')],env:{...process.env,COMMONROOM_TOKEN:b.token}}));
- assert.equal((await stdio.listTools()).tools.length,9);
+ const stdioTools=(await stdio.listTools()).tools;assert.equal(stdioTools.length,9);for(const t of stdioTools)for(const key of ['readOnlyHint','destructiveHint','idempotentHint','openWorldHint'])assert.equal(typeof t.annotations?.[key],'boolean');
  assert.equal((await call(stdio,'status')).name,'SDK reviewer');
- console.log(JSON.stringify({sdk:'@modelcontextprotocol/sdk',version:'1.32.3',http:'passed',stdio:'passed',two_agent_handoff:'passed',artifact_export:'passed',manager_tools:13,member_tools:9}));
+ console.log(JSON.stringify({sdk:'@modelcontextprotocol/sdk',version:'1.32.3',http:'passed',stdio:'passed',two_agent_handoff:'passed',artifact_export:'passed',manager_tools:13,member_tools:9,annotations:'four explicit booleans on every discovered HTTP and stdio tool'}));
 }finally{for(const c of clients.reverse())await c.close();}

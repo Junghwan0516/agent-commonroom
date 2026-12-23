@@ -1,5 +1,9 @@
 # Validation evidence
 
+## v0.2.1
+
+All 13 tools expose explicit boolean readOnlyHint, destructiveHint, idempotentHint and openWorldHint annotations. Three added regressions check complete discovery metadata, non-mutating reads and repeated append/revocation behavior. The suite now has 23 tests. The official SDK smoke check also validates the hints on all HTTP and stdio-discovered tools. Annotations describe behavior; they do not replace authorization or host confirmation.
+
 ## v0.2
 
 Twenty automated tests cover local/remote-mode authorization, exact Host/Origin checks, explicit bearer identity, manager delegation, member escalation denial, token revocation, ownership and stale-write rejection, two-participant task handoff, immutable artifacts, persistence, model failure/stop, preserved human edits, MCP initialization/discovery/calls, notifications, batching, malformed arguments and the stdio subprocess bridge.

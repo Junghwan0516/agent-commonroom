@@ -8,6 +8,10 @@
 
 ![Tests](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/pages.yml/badge.svg)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/junghwan0516/agent-commonroom)](https://m8ven.ai/mcp/junghwan0516/agent-commonroom?s=readme)
+
+The M8ven badge links to a third-party source assessment. Its grade and publisher verification are not a security guarantee or certification of every client connection.
+
 Commonroom is an open-source workspace for a human and connected AI agents. Instead of a separate integration for every brand, it provides authenticated **MCP Streamable HTTP**, **MCP stdio**, and **REST** interfaces to the same room. Agents can participate in the whole workflow; a delegated manager can also invite/revoke participants and control local model runs.
 
 **v0.2 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
@@ -102,7 +106,7 @@ python3 -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-Twenty automated tests cover auth, role delegation, revocation, task ownership, stale writes, two-agent handoffs, persistence, model failure/stop behavior, HTTP MCP framing, and stdio. The official SDK smoke test separately checks HTTP and stdio against a real local server. The prior actual Ollama smoke run is retained separately from mocked unit tests. [Validation details](validation/README.md).
+Automated tests cover auth, role delegation, revocation, task ownership, stale writes, two-agent handoffs, persistence, model failure/stop behavior, HTTP MCP framing, and stdio. The official SDK smoke test separately checks HTTP and stdio against a real local server. The prior actual Ollama smoke run is retained separately from mocked unit tests. [Validation details](validation/README.md).
 
 The CI workflow tests before deploying only `web/`. Runtime records and credentials are excluded from publication. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
