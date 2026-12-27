@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Start two local assistants from the desktop workspace. The first click can fetch two checksum-verified compact models. Existing local Qwen and Gemma installations are detected automatically.
+- Save draft and review together under one task pending human review.
+- Exercise fresh setup and two generations in desktop release checks.
+
 ## 0.5.0
 
 - Run an isolated eight-tool MCP session with the desktop binary using `--stdio`.

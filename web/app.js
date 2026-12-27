@@ -1,6 +1,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const local = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+let team=null, useTeam=false;
 let accessToken = '';
 let live = false, language = 'en', timer = null, busy = false;
 let state = {messages: [], tasks: [], artifacts: [], agents: [], run: null};
@@ -13,7 +14,7 @@ const examples = {
 const ko = {workspace:'내 작업 공간',room:'협업 작업실',roomLabel:'하나의 목표, 함께 쓰는 공간',team:'참여자',connect:'AI 비서 연결',ownership:'내 공간, 내가 보관하는 기록.<br>별도 호스팅 AI 구독 없이.',setup:'로컬 실행·연결 가이드 ↗',tagline:'각자의 AI와 함께, 결과물까지.',headline:'복사와 전달은 줄이고.<br>함께 완성하세요.',subtitle:'같은 대화, 담당자가 있는 작업 보드, 가져갈 수 있는 결과물을 한곳에.',goalLabel:'어떤 일을 함께 할까요?',run:'예시 실행',stop:'중단',conversation:'대화',board:'작업 보드',artifacts:'결과물',export:'기록 내보내기',send:'보내기',addTask:'작업 추가',artifactNote:'저장할 때마다 새 텍스트 결과물이 생깁니다. AI 검토는 의견이며 코드·테스트를 실행하지 않습니다.',artifactTitle:'결과물 제목',artifactBody:'내용',saveArtifact:'결과물 저장',footer:'오픈소스. 로컬 우선. 함께 끝내는 작업 공간.',connectionTitle:'비서를 작업실에 연결하기'};
 const originals = new Map([...document.querySelectorAll('[data-i]')].map(el=>[el,el.innerHTML]));
 function translate(){for(const [el,value] of originals) el.innerHTML=language==='ko'?(ko[el.dataset.i]||value):value; document.documentElement.lang=language; $('#language').textContent=language==='ko'?'English':'한국어'; mode();}
-function mode(){ $('#mode').textContent=live?(language==='ko'?(state.backend==='cloudflare-free'?'HTTPS 작업실 · 실제 AI 연결':'로컬 작업실 · 실제 연결'):(state.backend==='cloudflare-free'?'Connected HTTPS workspace · your agents':'Local workspace · live connections')):(language==='ko'?'체험 모드 · 직접 작성한 예시 · AI 호출 없음':'Interactive example · hand-authored replay · no AI calls'); if(live&&state.backend==='cloudflare-free')$('#export').textContent=language==='ko'?'최근 화면 내보내기':'Export recent view'; if(live)$('#run').textContent=language==='ko'?'로컬 AI 팀 실행':'Run local AI team';}
+function mode(){ $('#mode').textContent=live?(language==='ko'?(state.backend==='cloudflare-free'?'HTTPS 작업실 · 실제 AI 연결':'로컬 작업실 · 실제 연결'):(state.backend==='cloudflare-free'?'Connected HTTPS workspace · your agents':'Local workspace · live connections')):(language==='ko'?'체험 모드 · 직접 작성한 예시 · AI 호출 없음':'Interactive example · hand-authored replay · no AI calls'); if(live&&state.backend==='cloudflare-free')$('#export').textContent=language==='ko'?'최근 화면 내보내기':'Export recent view'; if(useTeam)return teamView();if(live)$('#run').textContent=language==='ko'?'로컬 AI 팀 실행':'Run local AI team';}
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
 function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;setTimeout(()=>$('#toast').hidden=true,6000);}
 function save(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
@@ -29,14 +30,32 @@ function render(){
  const linked=$('#artifacttask'),selected=linked.value;linked.replaceChildren(node('option','No linked task'));linked.firstChild.value='';state.tasks.filter(t=>!live||state.manager||t.owner===state.self_name+' ['+state.self_id+']').forEach(t=>{const o=node('option','#'+t.id+' · '+t.title);o.value=t.id;linked.append(o);});linked.value=selected;
  const files=$('#files');files.replaceChildren();if(!state.artifacts.length)empty(files,'Nothing hidden in the chat.','Save drafts, reviews and final deliverables here.');state.artifacts.forEach((f,i)=>{const card=node('article',undefined,'artifact');const head=node('header');const button=node('button','Download .md');button.onclick=()=>save('commonroom-artifact-'+f.id+'.md',f.body);const proof=node('button','Download evidence .json');proof.onclick=()=>save('commonroom-artifact-'+f.id+'.json',JSON.stringify({format:'commonroom-artifact/1',artifact:f},null,2),'application/json');head.append(node('h3',f.title),button,proof);card.append(head,node('p',f.author+' · artifact '+(i+1),'muted'),node('pre',f.body));if(f.task_id)card.append(node('p','Linked task #'+f.task_id,'muted'));card.append(node('small',f.sha256?'Content SHA-256: '+f.sha256:'No fingerprint · example or legacy record','fingerprint'));files.append(card);});
  if(live&&(!state.manager||state.supports_model_run===false))$('#run').disabled=true;
+ if(useTeam){teamView();return;}
  if(live&&state.run){$('#runstatus').textContent=state.run.status+' · '+state.run.step+'/3 · '+state.run.model+(state.run.error?' · '+state.run.error:'');busy=state.run.status==='running';$('#run').disabled=busy||!state.manager||state.supports_model_run===false;$('#stop').hidden=!busy||!state.manager;}
 }
-async function refresh(){if(!live||document.hidden)return;try{const r=await fetch('/api/state',{headers:accessToken?{'Authorization':'Bearer '+accessToken}:{}});if(!r.ok)throw Error('Disconnected');state=await r.json();render();}catch(e){$('#runstatus').textContent='Connection lost. Reopen the local server.';}}
+async function refresh(){if(!live||document.hidden)return;try{const r=await fetch('/api/state',{headers:accessToken?{'Authorization':'Bearer '+accessToken}:{}});if(!r.ok)throw Error('Disconnected');const previous=state.run;
+ state=await r.json();
+ if(team&&state.run?.team&&state.run.status==='complete'){
+  team.missing=0;
+  if(previous?.status==='running')switchTab('artifacts');
+ }
+ render();}catch(e){$('#runstatus').textContent='Connection lost. Reopen the local server.';}}
 async function mutate(action,data){try{if(live){await api(action,data);await refresh();return;}if(action==='message')state.messages.push({author:'You',body:data.body});if(action==='task')state.tasks.push({id:Date.now(),title:data.title,owner:'You',status:'todo',version:0});if(action==='transition'){const t=state.tasks.find(t=>t.id===data.id);t.status=data.status;t.version++;}if(action==='artifact')state.artifacts.push({...data,id:Date.now(),author:'You'});render();}catch(e){toast(e.message);}}
 function switchTab(tab){for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-selected',el.dataset.tab===tab?'true':'false');for(const el of document.querySelectorAll('.panel'))el.hidden=el.id!==tab;}
 function stopExample(){clearTimeout(timer);timer=null;busy=false;$('#run').disabled=false;$('#stop').hidden=true;$('#runstatus').textContent='Stopped. Existing outputs retained.';}
 function replay(){if(busy)return;if(state.messages.length&&!confirm(language==='ko'?'예시를 다시 시작하면 현재 체험 기록이 초기화됩니다. 계속할까요?':'Restart the example and clear current example records?'))return;resetHistory();const ex=examples[$('#scenario').value];state={messages:[{author:'You',body:ex.goal}],tasks:roles.map((owner,i)=>({id:i+1,title:['Define the plan','Prepare the draft','Challenge the claims'][i],owner,status:i===0?'doing':'todo',version:0})),artifacts:[],agents:[]};busy=true;$('#run').disabled=true;$('#stop').hidden=false;switchTab('conversation');render();let step=0;function tick(){state.messages.push({author:roles[step],body:[ex.plan,ex.draft,ex.review][step]});state.tasks[step].status=step===2?'review':'done';if(step<2)state.tasks[step+1].status='doing';$('#runstatus').textContent='Example step '+(step+1)+' / 3';if(step===2){state.artifacts.push({id:1,title:'Reviewable handoff.md',author:'Example team',body:ex.artifact});busy=false;$('#run').disabled=false;$('#stop').hidden=true;$('#runstatus').textContent='Example complete · 1 artifact · review pending';render();return;}step++;render();timer=setTimeout(tick,900);}timer=setTimeout(tick,700);}
-$('#run').onclick=async()=>{if(!live)return replay();try{await api('run',{goal:$('#goal').value});await refresh();}catch(e){toast(e.message);}};
+$('#run').onclick=async()=>{if(!live)return replay();
+ if(useTeam){
+  const goal=$('#goal').value.trim();
+  if(!goal){$('#goal').focus();return;}
+  $('#run').disabled=true;
+  try{
+   await api('team-start',{goal,mode:team.ollama?'ollama':'compact',download_bytes:team.missing});
+   switchTab('conversation');await refresh();
+  }catch(e){toast(e.message);$('#run').disabled=false;}
+  return;
+ }
+ try{await api('run',{goal:$('#goal').value});await refresh();}catch(e){toast(e.message);}};
 $('#stop').onclick=async()=>{if(!live)return stopExample();try{await api('stop',{});toast('Stop requested. The current model call may finish, but its output will be discarded.');}catch(e){toast(e.message);}};
 $('#scenario').onchange=()=>{$('#goal').value=examples[$('#scenario').value].goal;};
 $('#goal').value=examples.launch.goal;
@@ -64,8 +83,39 @@ $('#historyload').onclick=async()=>{
  }catch(e){toast(e.message);button.disabled=false;}finally{$('#historycollection').disabled=false;}
 };
 $('#historyexport').onclick=()=>{if(historyPage)save('commonroom-history-page.json',JSON.stringify(historyPage,null,2),'application/json');};
+function teamView(){
+ const k=language==='ko', j=state.run, active=j?.status==='running';
+ const mb=Math.ceil(team.missing/1000000);
+ $('#teaminfo').hidden=!useTeam;
+ $('#teamtoggle').hidden=!state.model||active;
+ $('#teamtoggle').textContent=useTeam?(k?'기존 단일 모델 모드':'Single model'):(k?'두 AI로 전환':'Two assistants');
+ $('#teamnames').textContent=team.ollama?'Qwen 3 8B → Gemma 3 12B':'Qwen 2.5 0.5B → Qwen 2.5 1.5B';
+ $('#teamhint').textContent=(k?'이 컴퓨터에서 초안 작성과 검토를 진행합니다.':'Draft and review run on this computer.')+
+  (mb?' '+(k?'최초 모델 다운로드 약 ':'First download about ')+mb+' MB · Hugging Face':'');
+ $('#goal').maxLength=useTeam?4000:8000;
+ $('#goal').placeholder=k?'두 AI에게 맡길 작업을 입력하세요':'What should the two assistants work on?';
+ $('#run').disabled=active;$('#stop').hidden=!active;
+ if(!useTeam)return;
+ $('#run').textContent=active?(k?'작업 중…':'Working…'):mb?(k?'다운로드 후 실행':'Download & run'):(k?'AI 팀 실행':'Run AI team');
+ if(!j)return;
+ const steps={prepare:k?'준비 중':'Preparing',verify:k?'파일 확인 중':'Checking files',draft:k?'1/2 초안 작성 중':'1/2 Writing draft',review:k?'2/2 검토 중':'2/2 Reviewing',save:k?'저장 중':'Saving'};
+ const finished={complete:k?'완료 · 대화와 결과물에서 확인하세요':'Ready · see Conversation and Artifacts',stopped:k?'중단됨':'Stopped',failed:(k?'실패 · 인터넷, 저장 공간, 메모리를 확인한 뒤 다시 실행하세요. ':'Failed · check connection, storage and RAM, then retry. ')+(j.error||'')};
+ $('#runstatus').textContent=active?(steps[j.stage]||j.stage||j.model):finished[j.status];
+}
+async function detectTeam(){
+ if(!local||!live||state.self_id!=='human')return;
+ try{
+  const info=await api('team-info',{});
+  if(!info.ollama&&!info.bundled)return;
+  team={...info,missing:info.ollama?0:info.missing};useTeam=true;
+  $('.download-panel').hidden=true;
+  if(navigator.language.startsWith('ko')){language='ko';translate();}
+  teamView();
+ }catch{}
+}
+$('#teamtoggle').onclick=()=>{useTeam=!useTeam;teamView();mode();render();};
 function ready(){
- $('#scenario').hidden=live;$('#goal').readOnly=!live;
+ if(live)$('#goal').value='';$('#scenario').hidden=live;$('#goal').readOnly=!live;
  if(!live)$('#goal').title='Example scenarios use hand-authored fixtures. Arbitrary AI generation requires your own server.';
  mode();render();
  if(state.backend==='cloudflare-free'){$('#export').textContent='Export recent view';$('#artifactbody').maxLength=16000;}
@@ -79,6 +129,6 @@ $('#signinsubmit').onclick=async()=>{
 async function boot(){
  const server=document.querySelector('meta[name="commonroom-server"]');
  if(local||server){try{const r=await fetch('/api/state');if(r.ok){state=await r.json();live=true;setInterval(refresh,state.backend==='cloudflare-free'?15000:2000);}else if(r.status===401&&server){$('#signin').showModal();}}catch{}}
- ready();
+ ready();await detectTeam();
 }
 boot();

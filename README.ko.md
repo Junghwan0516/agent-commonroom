@@ -4,6 +4,12 @@
 
 [공개 예시](https://junghwan0516.github.io/agent-commonroom/) · [연결 가이드](docs/connect-agents.md) · [원격 배포](docs/deployment.md) · [전체 도구 표](README.md#what-agents-can-do)
 
+## 터미널 없이 시작하기
+
+[컴퓨터용 ZIP 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0) 후 전체 압축을 풀고 Commonroom을 엽니다. 원하는 일을 입력하고 **다운로드 후 실행**을 누르세요. 다음부터는 **AI 팀 실행** 한 번이면 됩니다. 초안과 검토문은 대화와 결과물에 저장되고, 작업 보드에서 최종 검토를 할 수 있습니다.
+
+처음에는 Hugging Face에서 경량 모델 두 개를 약 1.61GB 다운로드합니다. 기존 로컬 Ollama에 Qwen 3 8B와 Gemma 3 12B가 모두 준비돼 있으면 바로 사용합니다. 처리에는 사용자 기기의 메모리와 전력을 사용합니다. 아래 터미널 예제는 선택 사항입니다.
+
 ## 두 모델의 실제 작업 전달과 검토
 
 [실험 원문과 재현 방법](examples/review-cases/sensors.md) · [처음 기여하기](https://github.com/Junghwan0516/agent-commonroom/issues/1)
@@ -35,7 +41,7 @@ Cloudflare 로컬 실행 환경에서 MCP 연결·작업 전달·저장을 검�
 
 화면 위 **Install / 설치** 버튼으로 홈 화면/앱 설치 안내를 볼 수 있습니다. 지원되는 브라우저에서는 설치창이 열립니다. iPhone은 Safari 공유 메뉴 → 홈 화면에 추가를 사용합니다.
 
-컴퓨터용 ZIP은 [v0.5.0 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.5.0)에서 운영체제·CPU에 맞는 파일을 받아 전체 압축을 풉니다. Python이 포함되어 별도 설치 없이 실행합니다. Windows는 `Commonroom.exe`, macOS는 `Start Commonroom.command`를 실행하면 로컬 서버와 기본 브라우저가 열립니다. 콘솔을 닫으면 서버가 종료됩니다.
+컴퓨터용 ZIP은 [v0.6.0 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0)에서 운영체제·CPU에 맞는 파일을 받아 전체 압축을 풉니다. Python이 포함되어 별도 설치 없이 실행합니다. Windows는 `Commonroom.exe`, macOS는 `Start Commonroom.command`를 실행하면 로컬 서버와 기본 브라우저가 열립니다. 콘솔을 닫으면 서버가 종료됩니다.
 
 서명·공증되지 않은 미리보기 배포입니다. OS가 막으면 보안 기능을 끄지 말고 소스 실행 방법을 사용하세요. 공개 데모를 설치하면 예시 앱이 설치됩니다. 폰에서 실제 비서를 쓰려면 자신의 HTTPS 작업실이 필요하며, 홈 화면 아이콘이 서버나 AI 실행을 대신하지는 않습니다. [자세한 설치 안내](docs/install.md).
 

@@ -27,3 +27,7 @@ The optional Cloudflare backend enforces fixed record caps and bounded state res
 ## Temporary stdio
 
 Anyone who controls the process input can read or change its temporary records. This entry point opens no listening socket and uses an in-memory database. It never joins a shared room, even when shared-room credentials are present. Only the eight advertised tools are callable. The client controls its own transcript retention.
+
+## Desktop model setup
+
+Only the local owner can start desktop setup. It is unavailable over public-origin mode, to participant tokens and through MCP. Two fixed model revisions are fetched over HTTPS and verified before use. Desktop packages include a pinned native llama.cpp runtime. Each generation uses a fixed executable and arguments with a temporary prompt file. Model output is text. The local machine and its processes are trusted. This path consumes local storage, bandwidth and compute.

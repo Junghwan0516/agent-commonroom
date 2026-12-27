@@ -94,7 +94,7 @@ export async function rpc(message,id,env){
  if(!message||typeof message!=='object'||Array.isArray(message)||message.jsonrpc!=='2.0'||typeof message.method!=='string')return {jsonrpc:'2.0',id:message?.id??null,error:{code:-32600,message:'Invalid Request'}};
  if(!Object.hasOwn(message,'id'))return null;
  const out={jsonrpc:'2.0',id:message.id};
- if(message.method==='initialize')return {...out,result:{protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'commonroom-cloud',version:'0.5.0'}}};
+ if(message.method==='initialize')return {...out,result:{protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'commonroom-cloud',version:'0.6.0'}}};
  if(message.method==='ping')return {...out,result:{}};
  if(message.method==='tools/list')return {...out,result:{tools:catalog.filter(t=>id.manager||!t._admin).map(cleanTool)}};
  if(message.method!=='tools/call')return {...out,error:{code:-32601,message:'Method not found'}};

@@ -53,6 +53,21 @@ with tempfile.TemporaryDirectory() as temp:
             changed=page['items'][0].copy();changed['body']='Changed after download'
             proof.write_text(json.dumps({'format':'commonroom-artifact/1','artifact':changed}),encoding='utf-8')
             assert subprocess.run([meta['executable'],'--evidence','verify',str(proof)],capture_output=True,timeout=20).returncode==1
+            info=post('team-info',{})
+            assert info['bundled'] and info['missing']==1608720768,info
+            if os.environ.get('COMMONROOM_TEST_COMPACT')=='1':
+                post('team-start',{'goal':'Say hello in English.', 'mode':'compact','download_bytes':info['missing']})
+                for _ in range(360):
+                    state=post('read',{})
+                    if state['run']['status']!='running':break
+                    time.sleep(2)
+                assert state['run']['status']=='complete',state['run']
+                assert len(state['artifacts'])==3
+                for row in state['artifacts'][1:]:
+                    assert row['task_id']==2 and row['body'].strip()
+                    assert hashlib.sha256(row['body'].encode()).hexdigest()==row['sha256']
+                assert post('team-info',{})['missing']==0
+                print('Fresh download and two compact model generations passed')
             token=Path(temp)/'data/owner.token';assert token.exists()
             print(json.dumps({'system':meta['system'],'architecture':meta['architecture'],'native_http_assets_and_write':'passed','task_linked_fingerprint_and_history':'passed','separate_python_required':False}))
         finally:

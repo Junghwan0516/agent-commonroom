@@ -223,7 +223,7 @@ class Room:
                 self.run['error'] = 'Model request failed. Check Ollama, model availability and timeout. No automatic retry.'
 
 
-def make_handler(room, human_token, port, public_origin=None, *, api_only=False):
+def make_handler(room, human_token, port, public_origin=None, *, api_only=False, desktop_dir=None):
     public = urlparse(public_origin) if public_origin else None
     if public and (public.scheme != 'https' or not public.netloc or public.path not in ('', '/') or public.query or public.fragment or public.username):
         raise ValueError('public origin must be an HTTPS origin without a path or credentials')
@@ -272,6 +272,20 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False)
 
         def execute(self, action, data, identity):
             actor, admin = self.actor(identity), identity[2]
+            if action in ('team-info', 'team-start'):
+                if public or api_only or desktop_dir is None or identity[0] != 'human':
+                    raise ValueError('Local desktop owner only')
+                import quick_team
+                engine = quick_team.Engine(desktop_dir / 'models')
+                if action == 'team-info':
+                    return {'ollama': quick_team.ollama_ready(), 'bundled': engine.exe.is_file(),
+                            'missing': engine.missing()}
+                if data.get('mode') == 'ollama':
+                    return quick_team.launch(room, data.get('goal'), engine, True)
+                if (data.get('mode') != 'compact' or not engine.exe.is_file()
+                        or engine.missing() > data.get('download_bytes', 0)):
+                    raise ValueError('Refresh to check model download size')
+                return quick_team.launch(room, data.get('goal'), engine, False)
             if action == 'read':
                 if data:
                     return room.history(data)
@@ -383,7 +397,7 @@ def main():
     owner_token = owner_file.read_text().strip()
     if len(owner_token) < 32:
         raise ValueError('Invalid owner token file')
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(room, owner_token, args.port, args.public_origin))
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(room, owner_token, args.port, args.public_origin, desktop_dir=runtime))
     if args.public_origin:
         print('HTTPS proxy origin: ' + args.public_origin + '; owner credential: ' + str(owner_file), flush=True)
     print('Commonroom: http://127.0.0.1:' + str(args.port), flush=True)

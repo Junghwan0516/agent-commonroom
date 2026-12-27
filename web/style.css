@@ -10,3 +10,8 @@
 .history-controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.fingerprint{display:block;overflow-wrap:anywhere;color:#61756e;margin-top:12px}.artifact header{flex-wrap:wrap;gap:8px}
 
 .tabs{flex-wrap:wrap}#artifacttask{display:block;max-width:100%;padding:10px;margin-bottom:14px}.history-controls select{max-width:100%}
+
+#teaminfo{padding:12px 16px;background:#edf5ef;border-radius:10px;margin-bottom:16px;color:#214f3e}
+#teaminfo p{margin:4px 0 0;font-size:.87rem}
+.goal-footer{flex-wrap:wrap}
+#runstatus{overflow-wrap:anywhere}

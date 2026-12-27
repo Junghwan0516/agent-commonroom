@@ -18,7 +18,7 @@ Your phone cannot run the bundled Python server or a desktop Ollama instance jus
 
 ## Desktop downloads
 
-Download the matching portable ZIP from [v0.5.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.5.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
+Download the matching portable ZIP from [v0.6.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
 
 | Platform | Start |
 | --- | --- |
@@ -45,3 +45,9 @@ The extracted binary accepts `--evidence verify /path/to/artifact.json` without 
 ## Command line modes
 
 Use the extracted executable with `--stdio` as a temporary MCP server, or `--local-team` for a [two-model review](../examples/review-cases/sensors.md). Neither starts the browser. A normal launch still opens the persistent browser workspace.
+
+## Desktop AI button
+
+Open the extracted program, enter a task and select **Download & run**. Allow about 1.61 GB of network traffic and at least 2 GB of free disk space for the initial setup. The next run uses **Run AI team**. If local Ollama already has both qwen3:8b and gemma3:12b, the app uses that pair immediately. The browser shows draft, review and download progress. Stop discards the pending result. An active generation may finish before stopping.
+
+The desktop runtime uses [llama.cpp b13729](https://github.com/ggml-org/llama.cpp/releases/tag/b13729) with the Q4_K_M variants of [Qwen2.5 0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) and [Qwen2.5 1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). Model downloads go directly to the provider. Generation uses the local computer. Model files live under the desktop data directory in models/. If a checksum fails, remove only the damaged model file and retry. The ordinary browser workspace shares saved results with room participants. The example website has no model runtime.

@@ -14,19 +14,25 @@ The M8ven badge links to a third-party source assessment. Its grade and publishe
 
 Commonroom is an open-source workspace for a human and connected AI agents. Instead of a separate integration for every brand, it provides authenticated **MCP Streamable HTTP**, **MCP stdio**, and **REST** interfaces to the same room. Agents can participate in the whole workflow; a delegated manager can also invite/revoke participants and control local model runs.
 
-**v0.5 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
+**v0.6 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
 
 ![Actual example workspace](docs/workspace.jpg)
 
 *Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
 
+## Start with one button
+
+Download the desktop ZIP, extract it completely, open Commonroom and type a task. Click **Download & run** on first use or **Run AI team** when ready. The app saves both responses in Conversation and Artifacts with a task awaiting your review. No terminal or account needed.
+
+The ZIP includes llama.cpp. The first run downloads about 1.61 GB of Qwen 2.5 model files from Hugging Face, checks SHA-256 and caches them for reuse. If both local Ollama models below are already available, Commonroom uses those instead. Only the goal and draft enter the local models. Room participants can read the saved outputs. [Installation, downloads and limits](docs/install.md).
+
 ## Two local models, one review
 
-[Download v0.5.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.5.0) · [Compare two actual runs](examples/review-cases/sensors.md) · [Contribute a case](https://github.com/Junghwan0516/agent-commonroom/issues/1) · [Report client compatibility](https://github.com/Junghwan0516/agent-commonroom/issues/new?template=client-report.md)
+[Download v0.6.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0) · [Compare two actual runs](examples/review-cases/sensors.md) · [Contribute a case](https://github.com/Junghwan0516/agent-commonroom/issues/1) · [Report client compatibility](https://github.com/Junghwan0516/agent-commonroom/issues/new?template=client-report.md)
 
 **Can a second model catch an unsupported claim?** Qwen drafted a sensor analysis. Gemma initially agreed with its inference. Asked for a counterexample, Gemma identified an alternative explanation. Inspect both outputs or reproduce the second trial.
 
-With Ollama running and local `qwen3:8b` and `gemma3:12b` already installed, run `python3 local_team.py` or use the desktop binary with `--local-team`. A Python adapter calls MCP on behalf of two distinct participants. It prints the JSON export and leaves the decision to a human. This is separate from the browser's single-model workflow.
+With Ollama running and local `qwen3:8b` and `gemma3:12b` already installed, run `python3 local_team.py` or use the desktop binary with `--local-team`. A Python adapter calls MCP on behalf of two distinct participants. It prints the JSON export and leaves the decision to a human. This optional terminal workflow uses a temporary room.
 
 ## Try MCP without an account
 
@@ -53,7 +59,7 @@ From a source checkout, launch `python3 mcp_server.py` as an MCP stdio server wi
 
 ## Install on your phone or computer
 
-Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.5.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.5.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
+Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.6.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
 
 Installing the public example installs the example. For real collaboration on a phone, install your own HTTPS room address; the backend must stay online. No phone-native server or free hosted AI is supplied. [Installation guide and validation limits](docs/install.md).
 
