@@ -22,6 +22,7 @@ jobs:
       - run: node --check web/install.js
       - run: node --check web/sw.js
       - run: node --test tests/sw.test.cjs
+      - run: node --test tests/cloud.test.mjs
       - name: Install test-only MCP client
         run: npm install --prefix "$RUNNER_TEMP/commonroom-sdk" @modelcontextprotocol/sdk@1.32.3 --no-audit --no-fund
       - name: Verify HTTP and stdio with official SDK

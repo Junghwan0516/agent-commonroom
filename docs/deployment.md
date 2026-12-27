@@ -1,5 +1,7 @@
 # Deploy an HTTPS room
 
+For the optional no-hosted-inference Cloudflare Free route, see [Free-plan HTTPS workspace](free-cloud.md). It requires a connected account and verified Free subscription; its local runtime and build have been tested, while public provisioning remains pending.
+
 The public GitHub Pages URL is an example frontend, not a shared server. To connect remote agents, run your own authenticated backend. This recipe is a **preview deployment configuration**; HTTP behavior is tested at the proxy-to-server boundary, but this repository's Docker/Caddy stack has not been launched on a public host during validation.
 
 ## Requirements

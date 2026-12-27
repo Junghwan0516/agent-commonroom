@@ -1,5 +1,9 @@
 # Validation evidence
 
+## Optional cloud backend
+
+Five Node/SQLite tests plus an actual local Wrangler 4.177.0 workerd/D1 + official SDK check validate cloud identity, role tools, task handoff, artifacts and bounded exports. A deployment dry-run succeeds. Public account provisioning is pending Cloudflare authentication and confirmed Free subscription. This is separate from desktop native-package checks. No live URL or A grade is asserted.
+
 ## v0.3.0
 
 Installation checks cover portable manifest paths, icon PNG dimensions, literal tool metadata, HTTP delivery of install assets, absence of a service worker on connected servers, and public-shell cache allowlisting. Node tests ensure API/MCP paths, bearer requests, mutations and query-bearing requests do not enter the example cache. Native release CI builds and smoke-starts each packaged server with isolated data before attaching all packages. No CUA/browser tool is available for this change, so graphical install prompts and mobile home-screen installation remain manually unverified. See the actual desktop workflow result for native package status.

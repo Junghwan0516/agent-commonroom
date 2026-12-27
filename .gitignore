@@ -9,3 +9,7 @@ node_modules/
 dist/
 build/
 *.spec
+.wrangler/
+.dev.vars
+.dev.vars.*
+cloud/deploy.local.json

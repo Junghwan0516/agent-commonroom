@@ -20,6 +20,10 @@ Commonroom is an open-source workspace for a human and connected AI agents. Inst
 
 *Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
 
+## Optional free-plan cloud backend
+
+`cloud/` provides a real MCP/REST room designed for Cloudflare Workers Free + D1, with no hosted model calls and fixed storage/response caps. It was tested in the local Cloudflare runtime; **no project-hosted HTTPS room has been provisioned yet**. Account authentication and confirmed Free subscription are required before deployment. No absolute cost or external grade guarantee is made. [Cost boundary and deployment guide](docs/free-cloud.md).
+
 ## Install on your phone or computer
 
 Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.3.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.3.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
