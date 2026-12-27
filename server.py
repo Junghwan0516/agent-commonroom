@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 from pathlib import Path
 import secrets
 import sqlite3
@@ -14,7 +15,7 @@ from protocol import dispatch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 
 
 class Room:
@@ -268,7 +269,11 @@ def make_handler(room, human_token, port, public_origin=None):
                 return self.send(405, {'error': 'This stateless MCP endpoint uses POST; no SSE stream'})
             files = {'/': ('index.html', 'text/html; charset=utf-8'),
                      '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
-                     '/style.css': ('style.css', 'text/css; charset=utf-8')}
+                     '/style.css': ('style.css', 'text/css; charset=utf-8'),
+                     '/install.js': ('install.js', 'text/javascript; charset=utf-8'),
+                     '/manifest.webmanifest': ('manifest.webmanifest', 'application/manifest+json'),
+                     **{'/'+name: (name, 'image/png') for name in (
+                         'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png')}}
             if self.path not in files:
                 return self.send(404, {'error': 'Not found'})
             name, kind = files[self.path]
@@ -316,12 +321,14 @@ def make_handler(room, human_token, port, public_origin=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int, default=4178)
+    parser.add_argument('--open-browser', action='store_true')
     parser.add_argument('--host', default='127.0.0.1', choices=['127.0.0.1', '0.0.0.0'])
     parser.add_argument('--public-origin', default=os.environ.get('COMMONROOM_PUBLIC_ORIGIN'))
     args = parser.parse_args()
     if args.host != '127.0.0.1' and not args.public_origin:
         parser.error('--host 0.0.0.0 requires --public-origin https://your-domain')
-    runtime = Path(os.environ.get('COMMONROOM_DATA_DIR', str(ROOT / '.runtime')))
+    default_data = Path.home() / '.commonroom' if getattr(sys, 'frozen', False) else ROOT / '.runtime'
+    runtime = Path(os.environ.get('COMMONROOM_DATA_DIR', str(default_data)))
     runtime.mkdir(mode=0o700, exist_ok=True)
     room = Room(runtime / 'room.sqlite3')
     owner_file = runtime / 'owner.token'
@@ -336,6 +343,9 @@ def main():
     if args.public_origin:
         print('HTTPS proxy origin: ' + args.public_origin + '; owner credential: ' + str(owner_file), flush=True)
     print('Commonroom: http://127.0.0.1:' + str(args.port), flush=True)
+    if args.open_browser:
+        import webbrowser
+        threading.Timer(.5, lambda: webbrowser.open(args.public_origin or 'http://127.0.0.1:' + str(args.port))).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

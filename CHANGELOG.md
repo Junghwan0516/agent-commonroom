@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 preview
+
+- Installable web-app manifest, icons and platform-specific installation guidance.
+- Cache only the public example shell; connected rooms do not register offline caching.
+- Portable desktop server packages with bundled Python, per-OS native smoke tests, release assets and checksums.
+- Separate packaged-application data directory and default-browser launcher.
+- Literal MCP tool catalog so source analyzers can inspect behavior annotations directly.
+- Mobile-visible agent connection control.
+
 ## 0.2.1
 
 - Explicit read-only, destructive, idempotent and open-world hints on every MCP tool, matching handler behavior.

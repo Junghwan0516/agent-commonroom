@@ -1,0 +1,9 @@
+{
+  "listing": "https://m8ven.ai/mcp/junghwan0516/agent-commonroom",
+  "grade": "B",
+  "reported_commit": "1ddcb392281067969542ffa2272640d95bb6175c",
+  "verified_publisher": true,
+  "live_monitored": true,
+  "public_findings": "No concerning findings; source review. Directory says its live execution attempt did not succeed.",
+  "remaining_public_suggestion": "Tool annotations reported missing despite validated runtime annotations. Catalog converted to literal dictionaries for source inspection; no regrade promised."
+}

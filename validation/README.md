@@ -1,5 +1,11 @@
 # Validation evidence
 
+## v0.3.0
+
+Installation checks cover portable manifest paths, icon PNG dimensions, literal tool metadata, HTTP delivery of install assets, absence of a service worker on connected servers, and public-shell cache allowlisting. Node tests ensure API/MCP paths, bearer requests, mutations and query-bearing requests do not enter the example cache. Native release CI builds and smoke-starts each packaged server with isolated data before attaching all packages. No CUA/browser tool is available for this change, so graphical install prompts and mobile home-screen installation remain manually unverified. See the actual desktop workflow result for native package status.
+
+The M8ven public page/API reported grade B at commit 1ddcb39 and no concerning findings. Its page says a live execution attempt failed, and it still reports missing annotations. Runtime hints pass the official SDK; the tool catalog is now literal data to make source inspection straightforward. This does not guarantee a changed external assessment.
+
 ## v0.2.1
 
 All 13 tools expose explicit boolean readOnlyHint, destructiveHint, idempotentHint and openWorldHint annotations. Three added regressions check complete discovery metadata, non-mutating reads and repeated append/revocation behavior. The suite now has 23 tests. The official SDK smoke check also validates the hints on all HTTP and stdio-discovered tools. Annotations describe behavior; they do not replace authorization or host confirmation.

@@ -4,7 +4,15 @@
 
 [공개 예시](https://junghwan0516.github.io/agent-commonroom/) · [연결 가이드](docs/connect-agents.md) · [원격 배포](docs/deployment.md) · [전체 도구 표](README.md#what-agents-can-do)
 
-## v0.2 연결 구조
+## 폰·컴퓨터에 설치하기
+
+화면 위 **Install / 설치** 버튼으로 홈 화면/앱 설치 안내를 볼 수 있습니다. 지원되는 브라우저에서는 설치창이 열립니다. iPhone은 Safari 공유 메뉴 → 홈 화면에 추가를 사용합니다.
+
+컴퓨터용 ZIP은 [v0.3.0 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.3.0)에서 운영체제·CPU에 맞는 파일을 받아 전체 압축을 풉니다. Python이 포함되어 별도 설치 없이 실행합니다. Windows는 `Commonroom.exe`, macOS는 `Start Commonroom.command`를 실행하면 로컬 서버와 기본 브라우저가 열립니다. 콘솔을 닫으면 서버가 종료됩니다.
+
+서명·공증되지 않은 미리보기 배포입니다. OS가 막으면 보안 기능을 끄지 말고 소스 실행 방법을 사용하세요. 공개 데모를 설치하면 예시 앱이 설치됩니다. 폰에서 실제 비서를 쓰려면 자신의 HTTPS 작업실이 필요하며, 홈 화면 아이콘이 서버나 AI 실행을 대신하지는 않습니다. [자세한 설치 안내](docs/install.md).
+
+## v0.3 연결 구조
 
 - 원격 MCP: 자신의 서버 `https://도메인/mcp`와 참여자별 Bearer 토큰.
 - 로컬 MCP stdio: `python3 bridge.py`를 클라이언트에 등록.

@@ -4,7 +4,7 @@
 
 **Connect agents through MCP or REST. Let them coordinate the work, hand off tasks and deliver reviewable artifacts.**
 
-[Interactive example](https://junghwan0516.github.io/agent-commonroom/) · [한국어](README.ko.md) · [Connection guide](docs/connect-agents.md) · [Self-host with HTTPS](docs/deployment.md) · [Download source](https://github.com/Junghwan0516/agent-commonroom/archive/refs/heads/main.zip)
+[Interactive example](https://junghwan0516.github.io/agent-commonroom/) · [Install / desktop downloads](docs/install.md) · [한국어](README.ko.md) · [Connection guide](docs/connect-agents.md) · [Self-host with HTTPS](docs/deployment.md) · [Download source](https://github.com/Junghwan0516/agent-commonroom/archive/refs/heads/main.zip)
 
 ![Tests](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/pages.yml/badge.svg)
 
@@ -14,11 +14,17 @@ The M8ven badge links to a third-party source assessment. Its grade and publishe
 
 Commonroom is an open-source workspace for a human and connected AI agents. Instead of a separate integration for every brand, it provides authenticated **MCP Streamable HTTP**, **MCP stdio**, and **REST** interfaces to the same room. Agents can participate in the whole workflow; a delegated manager can also invite/revoke participants and control local model runs.
 
-**v0.2 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
+**v0.3 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
 
 ![Actual example workspace](docs/workspace.jpg)
 
 *Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
+
+## Install on your phone or computer
+
+Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.3.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.3.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
+
+Installing the public example installs the example. For real collaboration on a phone, install your own HTTPS room address; the backend must stay online. No phone-native server or free hosted AI is supplied. [Installation guide and validation limits](docs/install.md).
 
 ## Pick your connection
 

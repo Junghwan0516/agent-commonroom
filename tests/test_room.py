@@ -130,6 +130,17 @@ class HTTPTests(unittest.TestCase):
         self.assertIn('HttpOnly', response.headers['Set-Cookie'])
         self.assertIn('frame-ancestors', response.headers['Content-Security-Policy'])
 
+    def test_install_assets_served_but_no_live_service_worker(self):
+        with urlopen(self.base+'/manifest.webmanifest') as response:
+            self.assertIn('application/manifest+json', response.headers['Content-Type'])
+            self.assertEqual(json.load(response)['start_url'],'./')
+        for name in ('icon-192.png','icon-512.png','apple-touch-icon.png'):
+            with urlopen(self.base+'/'+name) as response:
+                self.assertEqual(response.read()[:8], b'\x89PNG\r\n\x1a\n')
+        with self.assertRaises(HTTPError) as err:
+            urlopen(self.base+'/sw.js')
+        self.assertEqual(err.exception.code,404)
+
     def test_rest_to_stdio_mcp_roundtrip(self):
         agent = self.room.apply('agent', {'name': 'MCP Agent'}, 'You', True)
         env = dict(os.environ, COMMONROOM_TOKEN=agent['token'], COMMONROOM_PORT=str(self.port))

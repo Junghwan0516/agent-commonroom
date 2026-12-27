@@ -1,0 +1,40 @@
+"""Exercise a packaged executable without opening a browser or touching real data."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import tempfile
+import time
+from urllib.request import Request,urlopen
+
+ROOT=Path(__file__).resolve().parents[1]
+meta=json.loads((ROOT/'dist/desktop-build.json').read_text())
+with socket.socket() as sock:
+    sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+with tempfile.TemporaryDirectory() as temp:
+    env=dict(os.environ,COMMONROOM_DATA_DIR=str(Path(temp)/'data'))
+    with (Path(temp)/'server.log').open('w') as log:
+        process=subprocess.Popen([meta['executable'],'--no-browser','--port',str(port)],env=env,stdout=log,stderr=log,cwd=temp)
+        try:
+            base='http://127.0.0.1:'+str(port)
+            for _ in range(120):
+                if process.poll() is not None:raise RuntimeError('Packaged server exited before readiness')
+                try:
+                    with urlopen(base,timeout=1) as r:
+                        html=r.read();cookie=r.headers.get('Set-Cookie','').split(';')[0]
+                    break
+                except OSError:time.sleep(.25)
+            else:raise RuntimeError('Packaged server readiness timeout')
+            assert b'commonroom-server' in html and cookie
+            for asset in ('app.js','style.css','install.js','manifest.webmanifest','icon-192.png','icon-512.png'):
+                with urlopen(base+'/'+asset) as r:assert len(r.read())>0
+            request=Request(base+'/api/message',json.dumps({'body':'Disposable native smoke test'}).encode(),{'Content-Type':'application/json','Cookie':cookie})
+            with urlopen(request) as r:assert json.load(r)['ok']
+            with urlopen(Request(base+'/api/state',headers={'Cookie':cookie})) as r:assert json.load(r)['messages'][0]['body']=='Disposable native smoke test'
+            token=Path(temp)/'data/owner.token';assert token.exists()
+            print(json.dumps({'system':meta['system'],'architecture':meta['architecture'],'native_http_assets_and_write':'passed','separate_python_required':False}))
+        finally:
+            process.terminate()
+            try:process.wait(timeout=10)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
