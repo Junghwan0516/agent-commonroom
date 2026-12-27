@@ -1,6 +1,11 @@
 name: Build desktop downloads
 on:
   workflow_dispatch:
+    inputs:
+      mac_only:
+        description: Build just the Apple Silicon package on macOS 15
+        type: boolean
+        default: false
   release:
     types: [published]
 permissions:
@@ -10,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(inputs.mac_only && '["macos-15"]' || '["ubuntu-latest","windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
