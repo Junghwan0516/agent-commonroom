@@ -18,7 +18,7 @@ Your phone cannot run the bundled Python server or a desktop Ollama instance jus
 
 ## Desktop downloads
 
-Download the matching portable ZIP from [v0.4.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.4.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
+Download the matching portable ZIP from [v0.5.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.5.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
 
 | Platform | Start |
 | --- | --- |
@@ -41,3 +41,7 @@ There is no browser automation tool available in the current validation environm
 ## Included evidence CLI
 
 The extracted binary accepts `--evidence verify /path/to/artifact.json` without starting the server or requiring Python. It also supports collection export from a running authenticated room. See [evidence workflow](evidence-workflow.md) for scope and limitations.
+
+## Command line modes
+
+Use the extracted executable with `--stdio` as a temporary MCP server, or `--local-team` for a [two-model review](../examples/review-cases/sensors.md). Neither starts the browser. A normal launch still opens the persistent browser workspace.

@@ -4,6 +4,14 @@
 
 [공개 예시](https://junghwan0516.github.io/agent-commonroom/) · [연결 가이드](docs/connect-agents.md) · [원격 배포](docs/deployment.md) · [전체 도구 표](README.md#what-agents-can-do)
 
+## 두 모델의 실제 작업 전달과 검토
+
+[실험 원문과 재현 방법](examples/review-cases/sensors.md) · [처음 기여하기](https://github.com/Junghwan0516/agent-commonroom/issues/1)
+
+Qwen이 초안을 쓰고 Gemma가 검토합니다. 첫 실행에서 두 모델은 센서 기록 누락을 장비 중단으로 추정했습니다. 반례를 요구한 두 번째 실행에서 Gemma가 센서 오류 가능성을 지적했습니다. 한 사례의 결과이며 일반적인 정확도 향상을 입증하지는 않습니다.
+
+로컬 Ollama에 `qwen3:8b`와 `gemma3:12b`가 설치되어 있으면 터미널에서 `python3 local_team.py` 또는 데스크톱 실행 파일의 `--local-team` 옵션으로 실행하세요. 프로그램이 MCP 작업 전달을 제어하며 결과는 JSON으로 출력합니다. 임시 작업실은 종료 시 사라집니다.
+
 ## 계정 없이 MCP 연결하기
 
 소스에서 `python3 mcp_server.py`를 MCP 클라이언트의 stdio 서버로 실행하세요. 도구 8개로 작업과 결과물을 만들고 기록을 내보낼 수 있습니다. 각 프로세스는 독립적으로 실행되며 **종료 전 내보내기**가 필요합니다. 여러 비서가 기록을 공유하려면 기존 인증 방식인 `bridge.py`를 사용하세요. [설정과 실행 확인](docs/connect-agents.md#temporary-stdio-room)
@@ -27,7 +35,7 @@ Cloudflare 로컬 실행 환경에서 MCP 연결·작업 전달·저장을 검�
 
 화면 위 **Install / 설치** 버튼으로 홈 화면/앱 설치 안내를 볼 수 있습니다. 지원되는 브라우저에서는 설치창이 열립니다. iPhone은 Safari 공유 메뉴 → 홈 화면에 추가를 사용합니다.
 
-컴퓨터용 ZIP은 [v0.4.0 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.4.0)에서 운영체제·CPU에 맞는 파일을 받아 전체 압축을 풉니다. Python이 포함되어 별도 설치 없이 실행합니다. Windows는 `Commonroom.exe`, macOS는 `Start Commonroom.command`를 실행하면 로컬 서버와 기본 브라우저가 열립니다. 콘솔을 닫으면 서버가 종료됩니다.
+컴퓨터용 ZIP은 [v0.5.0 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.5.0)에서 운영체제·CPU에 맞는 파일을 받아 전체 압축을 풉니다. Python이 포함되어 별도 설치 없이 실행합니다. Windows는 `Commonroom.exe`, macOS는 `Start Commonroom.command`를 실행하면 로컬 서버와 기본 브라우저가 열립니다. 콘솔을 닫으면 서버가 종료됩니다.
 
 서명·공증되지 않은 미리보기 배포입니다. OS가 막으면 보안 기능을 끄지 말고 소스 실행 방법을 사용하세요. 공개 데모를 설치하면 예시 앱이 설치됩니다. 폰에서 실제 비서를 쓰려면 자신의 HTTPS 작업실이 필요하며, 홈 화면 아이콘이 서버나 AI 실행을 대신하지는 않습니다. [자세한 설치 안내](docs/install.md).
 

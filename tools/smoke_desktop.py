@@ -15,6 +15,11 @@ with socket.socket() as sock:
     sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
 with tempfile.TemporaryDirectory() as temp:
     env=dict(os.environ,COMMONROOM_DATA_DIR=str(Path(temp)/'data'))
+    binary=meta['executable']
+    listing=json.dumps(dict(jsonrpc='2.0', id=1, method='tools/list'))
+    result=subprocess.run([binary,'--stdio'],input=listing+'\n',text=True,capture_output=True,check=True,timeout=20,env=env)
+    assert len(json.loads(result.stdout)['result']['tools'])==8
+    subprocess.run([binary,'--local-team','--help'],check=True,timeout=20,env=env)
     with (Path(temp)/'server.log').open('w') as log:
         process=subprocess.Popen([meta['executable'],'--no-browser','--port',str(port)],env=env,stdout=log,stderr=log,cwd=temp)
         try:

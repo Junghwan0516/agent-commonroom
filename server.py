@@ -223,7 +223,7 @@ class Room:
                 self.run['error'] = 'Model request failed. Check Ollama, model availability and timeout. No automatic retry.'
 
 
-def make_handler(room, human_token, port, public_origin=None):
+def make_handler(room, human_token, port, public_origin=None, *, api_only=False):
     public = urlparse(public_origin) if public_origin else None
     if public and (public.scheme != 'https' or not public.netloc or public.path not in ('', '/') or public.query or public.fragment or public.username):
         raise ValueError('public origin must be an HTTPS origin without a path or credentials')
@@ -309,6 +309,8 @@ def make_handler(room, human_token, port, public_origin=None):
                 if not self.auth():
                     return self.send(401, {'error': 'Bearer token required'})
                 return self.send(405, {'error': 'This stateless MCP endpoint uses POST; no SSE stream'})
+            if api_only:
+                return self.send(404, {'error': 'API only'})
             files = {'/': ('index.html', 'text/html; charset=utf-8'),
                      '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                      '/style.css': ('style.css', 'text/css; charset=utf-8'),

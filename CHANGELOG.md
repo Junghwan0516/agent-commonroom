@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Run an isolated eight-tool MCP session with the desktop binary using `--stdio`.
+- Run Qwen and Gemma with `--local-team` using a disposable room and two authenticated participants.
+- Compare two recorded trials with the same fictional goal. CI checks their fingerprints, handoff and review state without downloading models.
+- Verify tool metadata against live SDK discovery and test each desktop CLI entry point.
+
 ## 0.4.0 preview
 
 - Task-linked immutable text artifacts with server-computed SHA-256 content fingerprints; current owner/manager permission checks in both backends.
