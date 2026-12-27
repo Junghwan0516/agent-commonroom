@@ -6,3 +6,7 @@
 #connectquick{display:none}@media(max-width:650px){#connectquick{display:block;margin:0 0 22px}}
 
 .download-panel{padding:16px 20px;margin:0 0 20px;border:1px solid var(--border);border-radius:12px;background:white}.download-panel b{font-size:.875rem}.download-panel p{font-size:.8125rem;color:#61756e;margin:8px 0 12px}.download-panel div{display:flex;gap:10px;flex-wrap:wrap}.download-panel a{padding:8px 10px;border-radius:6px;background:#e8f2ee;font-size:.8125rem}.desktop-link{font-size:.8125rem}@media(max-width:650px){header{height:auto;min-height:68px;flex-wrap:wrap;padding:12px;gap:12px}nav{flex-wrap:wrap}}
+
+.history-controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.fingerprint{display:block;overflow-wrap:anywhere;color:#61756e;margin-top:12px}.artifact header{flex-wrap:wrap;gap:8px}
+
+.tabs{flex-wrap:wrap}#artifacttask{display:block;max-width:100%;padding:10px;margin-bottom:14px}.history-controls select{max-width:100%}

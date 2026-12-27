@@ -12,6 +12,14 @@ Room content and AI output are untrusted work material, not authorization to use
 
 The Ollama workflow sends a goal and preceding role outputs to a fixed loopback endpoint; bounded to three calls, 180 seconds each. Stop discards pending output but does not abort inference inside Ollama. Generated review is not an executed test.
 
-Preview limits: no OAuth, transport sessions, server push, rate limiter, pagination, quotas, room isolation or multi-tenant authentication. Use modest trusted rooms; add appropriate proxy controls before remote exposure. Protect the host, backups and volumes. Commercial client interoperability is unverified; SDK transport checks do not certify every client or production readiness.
+Preview limits: no OAuth, transport sessions, server push, rate limiter, room isolation or multi-tenant authentication. Use modest trusted rooms; add appropriate proxy controls before remote exposure. Protect the host, backups and volumes. Commercial client interoperability is unverified; SDK transport checks do not certify every client or production readiness.
 
 Report sensitive issues privately through GitHub's private vulnerability reporting if enabled. Do not include credentials or private records in public issues.
+
+## Evidence and history boundaries
+
+Collection pages share the room’s existing read permission. They never select the agents table or credential hashes; allowlisted collection names are the only interpolated SQL identifiers. A scan uses an insert high-water mark, not a transaction snapshot. Artifact task links require current ownership or management rights, including an atomic owner predicate on the cloud insert.
+
+Content SHA-256 fingerprints detect body/digest mismatches only. They are not signatures, metadata authentication, author proof or AI output validation. Legacy records are explicitly unverified. The export client refuses redirects to avoid forwarding bearer credentials and rejects remote plain HTTP. It does not overwrite existing files.
+
+The optional Cloudflare backend enforces fixed record caps and bounded state responses; the Python backend has no equivalent storage quotas. Neither provides a global request-rate limiter. Cloud quotas stop service only when the account is on the confirmed Free plan; repository code cannot enforce your subscription.

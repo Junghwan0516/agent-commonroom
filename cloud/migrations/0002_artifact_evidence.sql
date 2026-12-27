@@ -1,0 +1,2 @@
+ALTER TABLE artifacts ADD COLUMN task_id INTEGER;
+ALTER TABLE artifacts ADD COLUMN sha256 TEXT;

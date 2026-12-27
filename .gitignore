@@ -13,3 +13,5 @@ build/
 .dev.vars
 .dev.vars.*
 cloud/deploy.local.json
+
+private-exports/

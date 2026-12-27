@@ -32,6 +32,11 @@ class Room:
         if 'manager' not in [r['name'] for r in self.db.execute('PRAGMA table_info(agents)')]:
             self.db.execute('ALTER TABLE agents ADD COLUMN manager INTEGER NOT NULL DEFAULT 0')
             self.db.commit()
+        columns = {r['name'] for r in self.db.execute('PRAGMA table_info(artifacts)')}
+        for name, kind in (('task_id', 'INTEGER'), ('sha256', 'TEXT')):
+            if name not in columns:
+                self.db.execute('ALTER TABLE artifacts ADD COLUMN ' + name + ' ' + kind)
+        self.db.commit()
         self.run = None
         self.cancel = threading.Event()
 
@@ -45,6 +50,29 @@ class Room:
                         {"id": r['id'], "name": r['name'], "manager": bool(r['manager'])} for r in self.rows('agents')],
                     "run": dict(self.run) if self.run else None,
                     "model": os.environ.get('COMMONROOM_MODEL', '')}
+
+    def history(self, data):
+        collection = data.get('collection')
+        if collection not in ('messages', 'tasks', 'artifacts'):
+            raise ValueError('Choose messages, tasks or artifacts')
+        after, limit = data.get('after_id', 0), data.get('limit', 50)
+        until = data.get('until_id')
+        if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError('after_id must be nonnegative; limit must be 1..100')
+        if until is not None and (type(until) is not int or until < after):
+            raise ValueError('until_id must be an integer at least after_id')
+        with self.lock:
+            if until is None:
+                until = self.db.execute('SELECT COALESCE(MAX(id),0) FROM ' + collection).fetchone()[0]
+                until = max(after, until)
+            rows = [dict(r) for r in self.db.execute(
+                'SELECT * FROM ' + collection + ' WHERE id>? AND id<=? ORDER BY id LIMIT ?',
+                (after, until, limit + 1))]
+            more = len(rows) > limit
+            items = rows[:limit]
+            return {'collection': collection, 'items': items, 'until_id': until,
+                    'next_after_id': items[-1]['id'] if more else None,
+                    'consistency': 'bounded_scan_not_transaction_snapshot'}
 
     def identity(self, token):
         digest = hashlib.sha256(token.encode()).hexdigest()
@@ -95,8 +123,17 @@ class Room:
                 owner = agent['name'] + ' [' + agent['id'] + ']'
                 self.db.execute('UPDATE tasks SET owner=?,version=version+1 WHERE id=?', (owner, task['id']))
             elif action == 'artifact':
-                self.db.execute('INSERT INTO artifacts(title,body,author,created) VALUES(?,?,?,?)',
-                                (text('title', 200), text('body', 60000), actor, time.time()))
+                task_id = data.get('task_id')
+                if task_id is not None:
+                    if type(task_id) is not int or task_id < 1:
+                        raise ValueError('task_id must be a positive integer')
+                    task = self.db.execute('SELECT owner FROM tasks WHERE id=?', (task_id,)).fetchone()
+                    if not task or (not admin and task['owner'] != actor):
+                        raise ValueError('Link only your task, or ask a manager')
+                body = text('body', 60000)
+                self.db.execute('INSERT INTO artifacts(title,body,author,created,task_id,sha256) VALUES(?,?,?,?,?,?)',
+                                (text('title', 200), body, actor, time.time(), task_id,
+                                 hashlib.sha256(body.encode('utf-8')).hexdigest()))
             elif action == 'agent' and admin:
                 token = secrets.token_urlsafe(32)
                 agent_id = secrets.token_hex(8)
@@ -233,6 +270,8 @@ def make_handler(room, human_token, port, public_origin=None):
         def execute(self, action, data, identity):
             actor, admin = self.actor(identity), identity[2]
             if action == 'read':
+                if data:
+                    return room.history(data)
                 return dict(room.state(), self_id=identity[0], self_name=identity[1], manager=admin)
             if action == 'status':
                 state = room.state()

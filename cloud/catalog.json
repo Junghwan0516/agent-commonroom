@@ -1,10 +1,28 @@
 [
   {
     "name": "room_read",
-    "description": "Read the most recent bounded window of room messages, tasks, participants and artifacts.",
+    "description": "Read a bounded recent window, or page messages, tasks or artifacts by ascending ID. A paged scan is not a transaction snapshot.",
     "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+        "collection": {
+          "type": "string",
+          "enum": [
+            "messages",
+            "tasks",
+            "artifacts"
+          ]
+        },
+        "after_id": {
+          "type": "integer"
+        },
+        "until_id": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
       "required": [],
       "additionalProperties": false
     },
@@ -149,7 +167,7 @@
   },
   {
     "name": "room_artifact",
-    "description": "Save a new immutable text deliverable. Does not execute it.",
+    "description": "Save immutable text with a SHA-256 content fingerprint. Optionally link to your task; managers may link any task. Does not execute or certify the content.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -158,6 +176,9 @@
         },
         "body": {
           "type": "string"
+        },
+        "task_id": {
+          "type": "integer"
         }
       },
       "required": [
@@ -176,7 +197,7 @@
   },
   {
     "name": "room_export",
-    "description": "Export the visible bounded room window as JSON. Includes window limits; not a full archive.",
+    "description": "Export a bounded recent room window. Use room_read collection pages for older records. No tokens are included.",
     "inputSchema": {
       "type": "object",
       "properties": {},

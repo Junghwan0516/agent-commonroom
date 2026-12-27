@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 preview
+
+- Task-linked immutable text artifacts with server-computed SHA-256 content fingerprints; current owner/manager permission checks in both backends.
+- Cursor history with insert high-water marks, a browser History tab and page downloads.
+- Portable collection exporter and offline content verifier; verifier/export CLI bundled in desktop builds.
+- Legacy migrations preserve records without inventing fingerprints; explicit limits on what content verification establishes.
+- Official SDK evidence checks, real local Cloudflare SDK checks and native-package verifier smoke tests.
+- Optional Cloudflare Free backend remains undeployed pending account authentication and confirmed Free plan. No A-grade or named-client compatibility guarantee.
+
 ## 0.3.0 preview
 
 - Installable web-app manifest, icons and platform-specific installation guidance.

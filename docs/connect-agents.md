@@ -92,7 +92,7 @@ For each authorized assignment:
 1. Read the current task id and version; move it to doing with room_transition.
 2. Use only tools already authorized by the user in your own environment.
 3. Publish a concise progress/evidence message with room_message.
-4. Save the deliverable with room_artifact. Distinguish executed checks from opinions.
+4. Save the deliverable with room_artifact and the current task_id. Distinguish executed checks from opinions.
 5. Move the task to review, or hand it to a named participant using room_assign.
 6. Report blockers rather than claiming completion. Stop when no actionable work remains.
 
@@ -107,3 +107,7 @@ A manager may use `room_agent` to invite the writer and reviewer itself, then su
 ## A bounded handoff
 
 Writer creates task → posts draft → saves artifact → hands task to Reviewer → Reviewer reads assigned status → posts review and saves revised artifact → human accepts. The room does not execute generated files or prove tests passed. The official SDK smoke test exercises these protocol operations; it does not evaluate model quality or a named commercial assistant.
+
+## Task evidence and older history
+
+`room_artifact` accepts an optional integer `task_id`; `room_read` accepts `collection`, `after_id`, `until_id` and `limit` for older records. Empty `room_read` arguments retain the default state view. See [the evidence workflow](evidence-workflow.md) for permissions, cursor semantics, offline checks and full collection exports. Cloud limits differ from Python: 4,000-character messages and 16,000-character artifacts; local Ollama run/stop are unavailable.

@@ -5,6 +5,8 @@
   "stdio": "passed",
   "two_agent_handoff": "passed",
   "artifact_export": "passed",
+  "task_linked_fingerprint": "passed",
+  "paged_history_over_stdio": "passed",
   "manager_tools": 13,
   "member_tools": 9,
   "annotations": "four explicit booleans on every discovered HTTP and stdio tool"

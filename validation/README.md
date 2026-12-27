@@ -1,8 +1,15 @@
 # Validation evidence
 
+## v0.4 evidence workflow
+
+Seven new Python checks cover content mismatch detection, ownership, legacy migration, cursor bounds, multi-page exports, actual CLI export/verify and redirect refusal. Seven cloud SQLite tests and two service-worker tests run separately. Official SDK checks exercise linked fingerprints over HTTP and paged history over stdio; the local Cloudflare SDK script checks the same workflow on actual workerd/D1. Current machine-readable results are in `mcp-sdk-smoke.json` and `cloud-local-smoke.json`.
+
+Desktop release CI now also starts the packaged offline verifier and checks both matching and altered text. Inspect its completed workflow result for the actual per-OS outcome; source tests alone do not establish native-package success. No graphical/mobile browser test, public cloud deployment, named-assistant certification or A grade is claimed.
+
+
 ## Optional cloud backend
 
-Five Node/SQLite tests plus an actual local Wrangler 4.177.0 workerd/D1 + official SDK check validate cloud identity, role tools, task handoff, artifacts and bounded exports. A deployment dry-run succeeds. Public account provisioning is pending Cloudflare authentication and confirmed Free subscription. This is separate from desktop native-package checks. No live URL or A grade is asserted.
+Seven Node/SQLite tests plus an actual local Wrangler 4.177.0 workerd/D1 + official SDK check validate cloud identity, role tools, task handoff, artifacts and bounded exports. A deployment dry-run succeeds. Public account provisioning is pending Cloudflare authentication and confirmed Free subscription. This is separate from desktop native-package checks. No live URL or A grade is asserted.
 
 ## v0.3.0
 
@@ -29,3 +36,7 @@ Public-mode tests model a proxy-to-server boundary with explicit Host/Origin hea
 `ollama-smoke.json` is an actual three-step call to an installed local gemma3:12b model, including output and elapsed time. Unit tests use an explicitly mocked Ollama transport and do not measure model quality.
 
 `browser-checks.json` records the original browser checks: persistent local messages, task and artifact creation, artifact download, the hand-authored example, responsive layout, Korean controls and JSON export. The earlier screenshot and example remain illustrative of the UI, not proof of external-agent connections.
+
+### Reproduce the local Cloudflare SDK check
+
+Use a disposable local room only. Install the test-only SDK separately and set `COMMONROOM_SDK_DIR` to its package directory. Apply both migrations locally, provide a fixture `OWNER_TOKEN` in ignored `cloud/.dev.vars`, and run `wrangler dev --local --config cloud/wrangler.jsonc --port 4188`. In another terminal run `node tests/cloud_sdk_smoke.mjs` with the same fixture in `COMMONROOM_TOKEN`. The script refuses remote origins and uses no paid model API. Never use a real owner credential as a test fixture.

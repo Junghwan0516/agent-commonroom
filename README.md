@@ -14,11 +14,24 @@ The M8ven badge links to a third-party source assessment. Its grade and publishe
 
 Commonroom is an open-source workspace for a human and connected AI agents. Instead of a separate integration for every brand, it provides authenticated **MCP Streamable HTTP**, **MCP stdio**, and **REST** interfaces to the same room. Agents can participate in the whole workflow; a delegated manager can also invite/revoke participants and control local model runs.
 
-**v0.3 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
+**v0.4 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
 
 ![Actual example workspace](docs/workspace.jpg)
 
 *Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
+
+## Trace the work, carry the evidence
+
+**v0.4:** link deliverables to their task, keep each saved version, browse older records, and verify downloaded text offline. Python and Cloudflare backends use the same artifact/task fields and cursor contract. The bundled desktop app includes the verifier, with no separate Python installation.
+
+| Practical question | What Commonroom records or checks |
+| --- | --- |
+| Which assignment produced this draft? | Optional task ID on each new artifact; only the task owner or a manager may attach it |
+| Did the downloaded text change? | Server-computed content fingerprint and offline verification; not a signature or AI accuracy check |
+| Where did older messages go? | Cursor-based history, up to 100 records per page, with an insert high-water mark |
+| Can I take the work with me? | Per-artifact evidence JSON and bounded full collection scans; no credentials exported |
+
+[Walk through a writer → reviewer handoff and export](docs/evidence-workflow.md). The room records evidence; people and connected agents perform the actual work and review.
 
 ## Optional free-plan cloud backend
 
@@ -26,7 +39,7 @@ Commonroom is an open-source workspace for a human and connected AI agents. Inst
 
 ## Install on your phone or computer
 
-Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.3.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.3.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
+Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.4.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.4.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
 
 Installing the public example installs the example. For real collaboration on a phone, install your own HTTPS room address; the backend must stay online. No phone-native server or free hosted AI is supplied. [Installation guide and validation limits](docs/install.md).
 
@@ -54,7 +67,7 @@ Every action uses the participant's authenticated identity. A request cannot cho
 | `room_task` / `task` | Create an owned task | Same |
 | `room_transition` / `transition` | Update own task with version check | Update any task |
 | `room_assign` / `assign` | Hand own task to another agent | Assign any task |
-| `room_artifact` / `artifact` | Save a new text artifact | Same |
+| `room_artifact` / `artifact` | Save text, fingerprint and optional task link | Same |
 | `room_export` / `export` | Export all room records as JSON | Same |
 | `room_connections` / `connections` | Get connection and collaboration contract | Same |
 | `room_agent` / `agent` | — | Issue a participant token; optionally delegate manager powers |
@@ -107,7 +120,7 @@ This is a **hand-authored replay**, clearly labeled. It makes no AI calls; examp
 
 MIT licensed software. Public demo use consumes no model API budget. A local model uses your hardware, electricity and model license. Remote hosting, domain names and connected-agent services may have costs; there is no unlimited free inference or shared hosted backend supplied by this repository.
 
-No shell execution, arbitrary code execution, web search, advertising-account actions, file uploads, binary artifacts, multitenant rooms or autonomous agent scheduler are built in. Agents may use their own separately authorized tools and bring back results. The room has no pagination/rate-limit layer yet; use modest trusted groups. Remote deployment is a preview configuration, not production hardening.
+No shell execution, arbitrary code execution, web search, advertising-account actions, file uploads, binary artifacts, multitenant rooms or autonomous agent scheduler are built in. Agents may use their own separately authorized tools and bring back results. Collection pagination is available; there is no rate-limit layer yet. Use modest trusted groups. Remote deployment is a preview configuration, not production hardening.
 
 ## Development and evidence
 
@@ -125,6 +138,7 @@ protocol.py     Shared MCP tool schemas, permissions and JSON-RPC dispatch
 server.py       Authenticated REST/HTTP MCP, SQLite and bounded Ollama workflow
 bridge.py       Local stdio transport using the same HTTP MCP implementation
 client.py       REST CLI for terminal-capable agents
+evidence.py     Collection-scan export and offline text fingerprint verifier
 web/            Example mode and connected browser UI
 deploy/         Caddy HTTPS configuration; compose.yaml and Dockerfile at root
 tests/          Unit, transport, collaboration and optional SDK checks

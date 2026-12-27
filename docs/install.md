@@ -18,7 +18,7 @@ Your phone cannot run the bundled Python server or a desktop Ollama instance jus
 
 ## Desktop downloads
 
-Download the matching portable ZIP from [v0.3.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.3.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
+Download the matching portable ZIP from [v0.4.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.4.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
 
 | Platform | Start |
 | --- | --- |
@@ -34,6 +34,10 @@ Data is in `~/.commonroom`, separate from the extracted program, unless `COMMONR
 
 ## Verification scope
 
-Desktop release CI builds each package on its target OS and starts its packaged executable with `--no-browser` in an isolated data directory. It verifies bundled assets, the manifest/icons, authentication, and a persisted message write. Packages are attached to the release only after all configured targets pass. The checks do not establish that every OS's graphical install/security prompt or every browser's PWA install interface works.
+Desktop release CI builds each package on its target OS and starts its packaged executable with `--no-browser` in an isolated data directory. It verifies bundled assets, the manifest/icons, authentication, a persisted message write, task-linked artifact fingerprints, history, and the packaged offline verifier accepting original text and rejecting changed text. Packages are attached to the release only after all configured targets pass. The checks do not establish that every OS's graphical install/security prompt or every browser's PWA install interface works.
 
 There is no browser automation tool available in the current validation environment. Manifest, icon, service-worker routing and HTTP behavior are tested programmatically; phone/desktop installation prompts remain manual verification work. Check the [build workflow](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/desktop.yml) for the actual package status. SHA256SUMS.txt accompanies completed packages; checksums verify file integrity, not publisher code signing.
+
+## Included evidence CLI
+
+The extracted binary accepts `--evidence verify /path/to/artifact.json` without starting the server or requiring Python. It also supports collection export from a running authenticated room. See [evidence workflow](evidence-workflow.md) for scope and limitations.

@@ -21,7 +21,7 @@ def main():
                     '--specpath',str(ROOT/'build'),str(ROOT/'desktop.py')],check=True,cwd=ROOT)
     package=ROOT/'dist'/'Commonroom'
     shutil.copy2(ROOT/'LICENSE',package/'LICENSE.txt')
-    (package/'START-HERE.txt').write_text('''Commonroom desktop server — v0.3.0 preview
+    (package/'START-HERE.txt').write_text('''Commonroom desktop server — v0.4.0 preview
 
 No separate Python installation required. Extract the entire ZIP first.
 Windows: open Commonroom.exe. macOS: open Start Commonroom.command.
@@ -40,6 +40,10 @@ Back up this directory privately. Removing the app does not delete it.
 Real external agents still need their own credentials and compatible tools.
 Remote phone/friend access needs your own HTTPS room deployment.
 Ollama and models are not bundled. A public example install is not a live room.
+
+Offline evidence verifier (no separate Python):
+Commonroom --evidence verify /path/to/artifact.json
+On Windows use Commonroom.exe. Content checks are not signatures or AI fact checks.
 
 Source, license, security and connection guide:
 https://github.com/Junghwan0516/agent-commonroom

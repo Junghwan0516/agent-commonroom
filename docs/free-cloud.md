@@ -17,10 +17,10 @@ Official references: [Workers pricing](https://developers.cloudflare.com/workers
 - Members have 9 tools; managers have 11. Local Ollama run/stop are not advertised in cloud mode because the cloud server supplies no model inference.
 - Conditional version/owner updates protect task handoffs from stale writes.
 - Fixed storage caps: 2,000 messages, 500 tasks, 200 artifacts, 32 participants. Message bodies are limited to 4,000 characters and artifacts to 16,000.
-- State and export are a **bounded recent window**: 40 messages, 100 tasks, 10 artifacts. `bounded_window` and `window` fields disclose this; this is not a complete backup.
+- Default state and export are a **bounded recent window**: 40 messages, 100 tasks, 10 artifacts. `bounded_window` and `window` fields disclose this; this is not a complete backup. Cursor history and the separate collection exporter can retrieve older stored records; scans are not transaction snapshots. See [evidence workflow](evidence-workflow.md).
 - The connected browser polls every 15 seconds and pauses polling while hidden. Cloudflare's free hard quotas still apply and can be exhausted by public traffic; no uptime guarantee is given.
 
-Five Node/SQLite tests cover access checks, two-agent handoff, role tools, secret isolation, static-page behavior and caps. An actual Wrangler/workerd local D1 run was exercised using the official MCP SDK. Build dry-run succeeded. A public deployment has **not** been performed until Cloudflare authentication and the Free subscription are verified. See `validation/cloud-local-smoke.json`.
+Seven Node/SQLite tests cover access checks, two-agent handoff, role tools, secret isolation, static-page behavior and caps. An actual Wrangler/workerd local D1 run was exercised using the official MCP SDK. Build dry-run succeeded. A public deployment has **not** been performed until Cloudflare authentication and the Free subscription are verified. See `validation/cloud-local-smoke.json`.
 
 ## Provision after account connection
 

@@ -5,9 +5,14 @@ Tool definitions are literal data so source analyzers can inspect every hint.
 import json
 
 TOOLS = [{'name': 'room_read',
-  'description': 'Read the shared conversation, tasks, participants, artifacts and run status.',
+  'description': 'Read recent room state, or page a collection by ascending ID. Paged records are '
+                 'a bounded scan, not a transaction snapshot.',
   'inputSchema': {'type': 'object',
-                  'properties': {},
+                  'properties': {'collection': {'type': 'string',
+                                                'enum': ['messages', 'tasks', 'artifacts']},
+                                 'after_id': {'type': 'integer'},
+                                 'until_id': {'type': 'integer'},
+                                 'limit': {'type': 'integer'}},
                   'required': [],
                   'additionalProperties': False},
   'annotations': {'readOnlyHint': True,
@@ -76,9 +81,12 @@ TOOLS = [{'name': 'room_read',
                   'openWorldHint': False},
   '_admin': False},
  {'name': 'room_artifact',
-  'description': 'Save a new immutable text deliverable. Does not execute it.',
+  'description': 'Save immutable text with a SHA-256 content fingerprint. Optionally link to your '
+                 'task; managers may link any task. Does not execute or certify the content.',
   'inputSchema': {'type': 'object',
-                  'properties': {'title': {'type': 'string'}, 'body': {'type': 'string'}},
+                  'properties': {'title': {'type': 'string'},
+                                 'body': {'type': 'string'},
+                                 'task_id': {'type': 'integer'}},
                   'required': ['title', 'body'],
                   'additionalProperties': False},
   'annotations': {'readOnlyHint': False,
@@ -156,7 +164,6 @@ TOOLS = [{'name': 'room_read',
                   'openWorldHint': False},
   '_admin': True}]
 
-
 def visible_tools(admin):
     return [{k: v for k, v in t.items() if k != '_admin'} for t in TOOLS if admin or not t['_admin']]
 
@@ -172,7 +179,7 @@ def dispatch(message, invoke, admin):
     method = message['method']
     if method == 'initialize':
         response['result'] = {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {}},
-                              'serverInfo': {'name': 'commonroom', 'version': '0.3.0'}}
+                              'serverInfo': {'name': 'commonroom', 'version': '0.4.0'}}
     elif method == 'ping':
         response['result'] = {}
     elif method == 'tools/list':

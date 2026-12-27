@@ -29,15 +29,40 @@ async function boundedInsert(db,table,columns,values,cap){
  const result=await db.prepare(`INSERT INTO ${table}(${columns}) SELECT ${values.map(()=>'?').join(',')} WHERE (SELECT COUNT(*) FROM ${table}) < ?`).bind(...values,cap).run();
  if(!result.meta.changes)throw Error('Room storage limit reached; export or use a new isolated deployment');return {ok:true,id:result.meta.last_row_id};
 }
+async function history(db,data){
+ const collection=data.collection,after=data.after_id??0,limit=data.limit??50;
+ if(!['messages','tasks','artifacts'].includes(collection))throw Error('Choose messages, tasks or artifacts');
+ if(!Number.isSafeInteger(after)||after<0||!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('Invalid cursor or limit');
+ let until=data.until_id;
+ if(until===undefined)until=Math.max(after,(await one(db,`SELECT COALESCE(MAX(id),0) AS id FROM ${collection}`)).id);
+ if(!Number.isSafeInteger(until)||until<after)throw Error('Invalid until_id');
+ const rows=await all(db,`SELECT * FROM ${collection} WHERE id>? AND id<=? ORDER BY id LIMIT ?`,after,until,limit+1);
+ const items=rows.slice(0,limit);
+ return {collection,items,until_id:until,next_after_id:rows.length>limit?items.at(-1).id:null,consistency:'bounded_scan_not_transaction_snapshot'};
+}
 export async function execute(action,data,id,env){
  const actor=id.id==='human'?'You':`${id.name} [${id.id}]`;const db=env.DB;
- if(action==='read')return state(env,id);
+ if(action==='read')return Object.keys(data).length?history(db,data):state(env,id);
  if(action==='export')return {format:'commonroom/1',mode:'cloud',bounded_window:true,...await state(env,id)};
  if(action==='status')return {id:id.id,name:id.name,manager:id.manager,assigned_tasks:await all(db,'SELECT * FROM tasks WHERE owner=? ORDER BY id DESC LIMIT 100',actor),run:null};
  if(action==='connections')return {mcp_http:'/mcp',rest:'/api/<action>',authentication:'Authorization: Bearer PARTICIPANT_TOKEN',supports_model_run:false,instructions:'Agents use their own models/tools. No hosted inference, outgoing model API, scheduler or auto-upgrade is provided.'};
  if(action==='message')return boundedInsert(db,'messages','author,body,created',[actor,text(data,'body',4000),Date.now()/1000],2000);
  if(action==='task')return boundedInsert(db,'tasks','title,owner,status,version',[text(data,'title',200),actor,'todo',0],500);
- if(action==='artifact')return boundedInsert(db,'artifacts','title,body,author,created',[text(data,'title',200),text(data,'body',16000),actor,Date.now()/1000],200);
+ if(action==='artifact'){
+  const taskId=data.task_id??null;
+  if(taskId!==null){
+   if(!Number.isSafeInteger(taskId)||taskId<1)throw Error('task_id must be a positive integer');
+   const task=await one(db,'SELECT owner FROM tasks WHERE id=?',taskId);
+   if(!task||(!id.manager&&task.owner!==actor))throw Error('Link only your task, or ask a manager');
+  }
+  const body=text(data,'body',16000);
+  const result=await db.prepare(`INSERT INTO artifacts(title,body,author,created,task_id,sha256)
+   SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM artifacts)<200
+   AND (? IS NULL OR EXISTS(SELECT 1 FROM tasks WHERE id=? AND (?=1 OR owner=?)))`)
+   .bind(text(data,'title',200),body,actor,Date.now()/1000,taskId,await hash(body),taskId,taskId,id.manager?1:0,actor).run();
+  if(!result.meta.changes)throw Error('Storage limit or task owner changed; refresh');
+  return {ok:true,id:result.meta.last_row_id};
+ }
  if(action==='transition'||action==='assign'){
   if(!Number.isSafeInteger(data.id)||!Number.isSafeInteger(data.version))throw Error('Integer id/version required');
   const task=await one(db,'SELECT * FROM tasks WHERE id=?',data.id);
@@ -69,7 +94,7 @@ export async function rpc(message,id,env){
  if(!message||typeof message!=='object'||Array.isArray(message)||message.jsonrpc!=='2.0'||typeof message.method!=='string')return {jsonrpc:'2.0',id:message?.id??null,error:{code:-32600,message:'Invalid Request'}};
  if(!Object.hasOwn(message,'id'))return null;
  const out={jsonrpc:'2.0',id:message.id};
- if(message.method==='initialize')return {...out,result:{protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'commonroom-cloud',version:'0.4.0-preview'}}};
+ if(message.method==='initialize')return {...out,result:{protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'commonroom-cloud',version:'0.4.0'}}};
  if(message.method==='ping')return {...out,result:{}};
  if(message.method==='tools/list')return {...out,result:{tools:catalog.filter(t=>id.manager||!t._admin).map(cleanTool)}};
  if(message.method!=='tools/call')return {...out,error:{code:-32601,message:'Method not found'}};

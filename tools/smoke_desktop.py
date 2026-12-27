@@ -1,4 +1,5 @@
 """Exercise a packaged executable without opening a browser or touching real data."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -32,8 +33,23 @@ with tempfile.TemporaryDirectory() as temp:
             request=Request(base+'/api/message',json.dumps({'body':'Disposable native smoke test'}).encode(),{'Content-Type':'application/json','Cookie':cookie})
             with urlopen(request) as r:assert json.load(r)['ok']
             with urlopen(Request(base+'/api/state',headers={'Cookie':cookie})) as r:assert json.load(r)['messages'][0]['body']=='Disposable native smoke test'
+            def post(action,data):
+                request=Request(base+'/api/'+action,json.dumps(data).encode(),{'Content-Type':'application/json','Cookie':cookie})
+                with urlopen(request) as r:return json.load(r)
+            post('task',{'title':'Native linked task'})
+            post('artifact',{'title':'Native result','body':'Native evidence','task_id':1})
+            page=post('read',{'collection':'artifacts','limit':1})
+            assert page['items'][0]['task_id']==1
+            assert page['items'][0]['sha256']==hashlib.sha256(b'Native evidence').hexdigest()
+            proof=Path(temp)/'artifact.json'
+            proof.write_text(json.dumps({'format':'commonroom-artifact/1','artifact':page['items'][0]}),encoding='utf-8')
+            checked=subprocess.run([meta['executable'],'--evidence','verify',str(proof)],capture_output=True,text=True,timeout=20)
+            assert checked.returncode==0,checked.stderr
+            changed=page['items'][0].copy();changed['body']='Changed after download'
+            proof.write_text(json.dumps({'format':'commonroom-artifact/1','artifact':changed}),encoding='utf-8')
+            assert subprocess.run([meta['executable'],'--evidence','verify',str(proof)],capture_output=True,timeout=20).returncode==1
             token=Path(temp)/'data/owner.token';assert token.exists()
-            print(json.dumps({'system':meta['system'],'architecture':meta['architecture'],'native_http_assets_and_write':'passed','separate_python_required':False}))
+            print(json.dumps({'system':meta['system'],'architecture':meta['architecture'],'native_http_assets_and_write':'passed','task_linked_fingerprint_and_history':'passed','separate_python_required':False}))
         finally:
             process.terminate()
             try:process.wait(timeout=10)

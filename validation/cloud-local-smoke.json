@@ -1,10 +1,11 @@
 {
-  "runtime": "Wrangler 4.177.0 local workerd + D1",
+  "runtime": "local workerd + D1",
   "sdk": "@modelcontextprotocol/sdk 1.32.3",
   "mcp_http": "passed",
   "two_agent_handoff": "passed",
-  "artifact_write_and_export": "passed",
-  "owner_tools": 11,
-  "member_tools": 9,
-  "remote_deployment": "not performed; authentication and confirmed Free plan required"
+  "task_linked_fingerprint": "passed",
+  "paged_history": "passed",
+  "bounded_export": "passed",
+  "remote_deployment": "not performed",
+  "wrangler": "4.177.0"
 }
