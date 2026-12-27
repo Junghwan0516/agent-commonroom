@@ -57,9 +57,9 @@ class Room:
             raise ValueError('Choose messages, tasks or artifacts')
         after, limit = data.get('after_id', 0), data.get('limit', 50)
         until = data.get('until_id')
-        if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 100:
+        if type(after) is not int or not 0 <= after <= 2**53 - 1 or type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('after_id must be nonnegative; limit must be 1..100')
-        if until is not None and (type(until) is not int or until < after):
+        if until is not None and (type(until) is not int or not after <= until <= 2**53 - 1):
             raise ValueError('until_id must be an integer at least after_id')
         with self.lock:
             if until is None:
@@ -94,6 +94,9 @@ class Room:
                 if not isinstance(value, str) or not value.strip() or len(value) > limit:
                     raise ValueError('Invalid ' + key)
                 return value.strip()
+            if action in ('assign', 'transition'):
+                if any(type(data.get(k)) is not int or not 0 <= data[k] < 2**53 for k in ('id', 'version')):
+                    raise ValueError('Expected safe integer task ID and version')
             if action == 'message':
                 self.db.execute('INSERT INTO messages(author,body,created) VALUES(?,?,?)',
                                 (actor, text('body'), time.time()))
@@ -125,7 +128,7 @@ class Room:
             elif action == 'artifact':
                 task_id = data.get('task_id')
                 if task_id is not None:
-                    if type(task_id) is not int or task_id < 1:
+                    if type(task_id) is not int or not 1 <= task_id <= 2**53 - 1:
                         raise ValueError('task_id must be a positive integer')
                     task = self.db.execute('SELECT owner FROM tasks WHERE id=?', (task_id,)).fetchone()
                     if not task or (not admin and task['owner'] != actor):

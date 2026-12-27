@@ -20,6 +20,12 @@ Commonroom is an open-source workspace for a human and connected AI agents. Inst
 
 *Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
 
+## Try MCP without an account
+
+From a source checkout, launch `python3 mcp_server.py` as an MCP stdio server with Python 3.10+. Your client can create tasks, save linked artifacts and export the results. Each process starts with an empty SQLite database in memory. **Export before quitting.** This mode has eight tools and no listener, token, model calls, invitations or cross-client handoffs. Use `bridge.py` for a shared room.
+
+[Client configuration and terminal check](docs/connect-agents.md#temporary-stdio-room) · [All 13 shared-room manager tools and their hints](validation/tools-list.json) · [SDK checks](tests/sdk_smoke.mjs)
+
 ## Trace the work, carry the evidence
 
 **v0.4:** link deliverables to their task, keep each saved version, browse older records, and verify downloaded text offline. Python and Cloudflare backends use the same artifact/task fields and cursor contract. The bundled desktop app includes the verifier, with no separate Python installation.

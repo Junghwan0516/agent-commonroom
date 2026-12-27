@@ -23,3 +23,7 @@ Collection pages share the room’s existing read permission. They never select 
 Content SHA-256 fingerprints detect body/digest mismatches only. They are not signatures, metadata authentication, author proof or AI output validation. Legacy records are explicitly unverified. The export client refuses redirects to avoid forwarding bearer credentials and rejects remote plain HTTP. It does not overwrite existing files.
 
 The optional Cloudflare backend enforces fixed record caps and bounded state responses; the Python backend has no equivalent storage quotas. Neither provides a global request-rate limiter. Cloud quotas stop service only when the account is on the confirmed Free plan; repository code cannot enforce your subscription.
+
+## Temporary stdio
+
+Anyone who controls the process input can read or change its temporary records. This entry point opens no listening socket and uses an in-memory database. It never joins a shared room, even when shared-room credentials are present. Only the eight advertised tools are callable. The client controls its own transcript retention.

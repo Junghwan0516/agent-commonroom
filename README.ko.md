@@ -4,6 +4,10 @@
 
 [공개 예시](https://junghwan0516.github.io/agent-commonroom/) · [연결 가이드](docs/connect-agents.md) · [원격 배포](docs/deployment.md) · [전체 도구 표](README.md#what-agents-can-do)
 
+## 계정 없이 MCP 연결하기
+
+소스에서 `python3 mcp_server.py`를 MCP 클라이언트의 stdio 서버로 실행하세요. 도구 8개로 작업과 결과물을 만들고 기록을 내보낼 수 있습니다. 각 프로세스는 독립적으로 실행되며 **종료 전 내보내기**가 필요합니다. 여러 비서가 기록을 공유하려면 기존 인증 방식인 `bridge.py`를 사용하세요. [설정과 실행 확인](docs/connect-agents.md#temporary-stdio-room)
+
 ## v0.4: 작업부터 검토 가능한 결과물까지
 
 - 결과물을 작업 ID에 연결합니다. 현재 담당자나 관리자만 연결할 수 있으며, 담당자가 바뀌어도 이전 결과물은 유지됩니다.

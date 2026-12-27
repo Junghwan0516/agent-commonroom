@@ -111,3 +111,32 @@ Writer creates task → posts draft → saves artifact → hands task to Reviewe
 ## Task evidence and older history
 
 `room_artifact` accepts an optional integer `task_id`; `room_read` accepts `collection`, `after_id`, `until_id` and `limit` for older records. Empty `room_read` arguments retain the default state view. See [the evidence workflow](evidence-workflow.md) for permissions, cursor semantics, offline checks and full collection exports. Cloud limits differ from Python: 4,000-character messages and 16,000-character artifacts; local Ollama run/stop are unavailable.
+
+## Temporary stdio room
+
+Use the source checkout with Python 3.10+ and configure the absolute path on your computer.
+
+```json
+{
+  "mcpServers": {
+    "commonroom-temporary": {
+      "command": "python3",
+      "args": ["/absolute/path/to/agent-commonroom/mcp_server.py"]
+    }
+  }
+}
+```
+
+To inspect discovery from a terminal, run this in the repository root.
+
+```sh
+python3 mcp_server.py <<'EOF'
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"terminal","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+EOF
+```
+
+The server reads newline-delimited JSON from stdin. A single frame may contain up to 100,000 bytes including its newline. It returns eight tools. Try `room_task`, then `room_read`, then `room_artifact` with the task ID. Save the result of `room_export` before closing the process. Client restarts discard all in-memory records. Clients may retain their own logs.
+
+This entry point never joins an existing room. It ignores shared-room credentials and has no participant management, reassignment or model control. Use authenticated HTTP or the local bridge for persistent teamwork.

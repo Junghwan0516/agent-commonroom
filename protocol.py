@@ -164,11 +164,11 @@ TOOLS = [{'name': 'room_read',
                   'openWorldHint': False},
   '_admin': True}]
 
-def visible_tools(admin):
-    return [{k: v for k, v in t.items() if k != '_admin'} for t in TOOLS if admin or not t['_admin']]
+def visible_tools(admin, catalog=TOOLS):
+    return [{k: v for k, v in t.items() if k != '_admin'} for t in catalog if admin or not t['_admin']]
 
 
-def dispatch(message, invoke, admin):
+def dispatch(message, invoke, admin, catalog=TOOLS):
     """Return a JSON-RPC response or None for a valid notification."""
     if not isinstance(message, dict) or message.get('jsonrpc') != '2.0' or not isinstance(message.get('method'), str):
         return {'jsonrpc': '2.0', 'id': message.get('id') if isinstance(message, dict) else None,
@@ -183,11 +183,13 @@ def dispatch(message, invoke, admin):
     elif method == 'ping':
         response['result'] = {}
     elif method == 'tools/list':
-        response['result'] = {'tools': visible_tools(admin)}
+        response['result'] = {'tools': visible_tools(admin, catalog)}
     elif method == 'tools/call':
         try:
             params = message.get('params', {})
-            selected = next((t for t in TOOLS if t['name'] == params.get('name')), None)
+            if not isinstance(params, dict):
+                raise ValueError('Tool parameters must be an object')
+            selected = next((t for t in catalog if t['name'] == params.get('name')), None)
             if not selected:
                 raise ValueError('Unknown tool')
             if selected['_admin'] and not admin:

@@ -9,5 +9,7 @@
   "paged_history_over_stdio": "passed",
   "manager_tools": 13,
   "member_tools": 9,
-  "annotations": "four explicit booleans on every discovered HTTP and stdio tool"
+  "annotations": "four explicit booleans on every discovered HTTP and stdio tool",
+  "temporary_stdio": "passed",
+  "process_isolation": "passed"
 }
