@@ -1,0 +1,49 @@
+name: Complete missing desktop uploads
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Original desktop release run with successful platform artifacts
+        required: true
+      tag:
+        description: Existing release tag
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  complete:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Confirm release workflow and commit
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sha=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object.sha')
+          gh api "repos/$REPO/actions/runs/$RUN_ID" | jq -e --arg sha "$sha" '.event=="release" and .path==".github/workflows/desktop.yml" and .head_sha==$sha'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          pattern: desktop-*
+          path: packages
+          merge-multiple: true
+      - name: Fill missing packages and verify all release downloads
+        run: |
+          mkdir checked
+          for os in Windows-x64 macOS-arm64 Linux-x64; do
+            file="Commonroom-$os.zip"
+            if ! gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq "$file"; then
+              gh release upload "$TAG" "packages/$file" --repo "$REPO"
+            fi
+            gh release download "$TAG" --repo "$REPO" -p "$file" -D checked
+            unzip -tq "checked/$file"
+          done
+          cd checked
+          sha256sum Commonroom-*.zip > SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "$REPO"
