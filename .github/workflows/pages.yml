@@ -24,7 +24,9 @@ jobs:
       - run: node --test tests/sw.test.cjs
       - run: node --test tests/cloud.test.mjs
       - name: Install test-only MCP client
-        run: npm install --prefix "$RUNNER_TEMP/commonroom-sdk" @modelcontextprotocol/sdk@1.32.3 --no-audit --no-fund
+        run: npm install --prefix "$RUNNER_TEMP/commonroom-sdk" @modelcontextprotocol/sdk@1.32.3 jsdom@26.1.0 --no-audit --no-fund
+      - name: Check review lab scenarios and private report export
+        run: NODE_PATH="$RUNNER_TEMP/commonroom-sdk/node_modules" node --test tests/review.test.cjs
       - name: Verify HTTP and stdio with official SDK
         run: COMMONROOM_SDK_DIR="$RUNNER_TEMP/commonroom-sdk/node_modules/@modelcontextprotocol/sdk" python tests/run_sdk_check.py
   deploy:

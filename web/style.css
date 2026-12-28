@@ -15,3 +15,5 @@
 #teaminfo p{margin:4px 0 0;font-size:.87rem}
 .goal-footer{flex-wrap:wrap}
 #runstatus{overflow-wrap:anywhere}
+
+.lab-link{color:#12634d;text-decoration:underline;text-underline-offset:4px;font-weight:600}

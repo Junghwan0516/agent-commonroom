@@ -1,0 +1,44 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {JSDOM}=require('jsdom');
+
+test('review lab compares scenarios and isolates selected evidence',async t=>{
+ const dom=new JSDOM(fs.readFileSync('web/review.html','utf8'),{runScripts:'dangerously'});
+ const w=dom.window, $=id=>w.document.getElementById(id);
+ t.after(()=>w.close());
+ assert.deepEqual(JSON.parse($('sample').textContent), JSON.parse(fs.readFileSync('validation/build-events.json')));
+ assert.equal(w.document.querySelectorAll('.gap').length,9);
+ const counts=$('counts').textContent;
+ for(const i of [1,2]){
+  w.document.querySelector('[data-mode="'+i+'"]').click();
+  assert.equal($('counts').textContent,counts);
+  assert.match($('result').textContent,i===1?/Monday 0/:/Monday 8/);
+ }
+ const row=(task_id,title)=>({author:'test',task_id,title,body:'<img src=x>'+task_id});
+ const data={format:'commonroom/1',secret:'exclude me',artifacts:[1,2].flatMap(i=>[row(i,'Draft'),row(i,'Review')])};
+ const upload=payload=>$('load').onchange({target:{files:[{size:999,text:async()=>JSON.stringify(payload)}]}});
+ await upload(data);
+ assert.equal($('answers').querySelector('img'),null);
+ assert.ok($('answers').textContent.includes('<img src=x>2'));
+ $('pair').value='1';$('pair').onchange();
+ $('answers').querySelector('input').click();
+ $('notes').value='check evidence';
+ $('lang').click();
+ assert.match($('score').textContent,/Draft 1\/3/);
+ await upload({format:'commonroom/1',artifacts:[row(1,'Draft'),row(2,'Review')]});
+ assert.ok($('error').textContent);
+ let output;
+ w.URL.createObjectURL=blob=>{output=blob;return 'blob:test'};
+ w.HTMLAnchorElement.prototype.click=()=>{};
+ $('save').click();
+ const report=await new Promise(resolve=>{
+  const reader=new w.FileReader();
+  reader.onload=()=>resolve(JSON.parse(reader.result));
+  reader.readAsText(output);
+ });
+ assert.equal(report.answers.id,1);
+ assert.equal(report.notes,'check evidence');
+ assert.equal(report.checked.Draft[0],true);
+ assert.ok(!JSON.stringify(report).includes('exclude me'));
+});

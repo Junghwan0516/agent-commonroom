@@ -4,6 +4,10 @@
 
 [공개 예시](https://junghwan0516.github.io/agent-commonroom/) · [연결 가이드](docs/connect-agents.md) · [원격 배포](docs/deployment.md) · [전체 도구 표](README.md#what-agents-can-do)
 
+[**두 AI 답변 직접 검토하기**](https://junghwan0516.github.io/agent-commonroom/review.html) · [실제 모델 응답](validation/build-events.json)
+
+[@zimiDev 님이 기여한 문제](https://github.com/Junghwan0516/agent-commonroom/pull/2)를 병합한 뒤 Qwen과 Gemma로 실행했습니다. 같은 대시보드 수치에 두 가지 가상 로그를 적용해 보고, 답변에서 근거 없는 결론을 찾아보세요. 작업실 JSON을 열면 같은 작업에 연결된 Draft와 Review도 비교할 수 있습니다. 파일은 브라우저에서만 처리하며 검토 보고서에는 직접 선택한 답변과 의견이 포함됩니다.
+
 ## 터미널 없이 시작하기
 
 [컴퓨터용 ZIP 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0) 후 전체 압축을 풀고 Commonroom을 엽니다. 원하는 일을 입력하고 **다운로드 후 실행**을 누르세요. 다음부터는 **AI 팀 실행** 한 번이면 됩니다. 초안과 검토문은 대화와 결과물에 저장되고, 작업 보드에서 최종 검토를 할 수 있습니다.

@@ -20,6 +20,10 @@ Commonroom is an open-source workspace for a human and connected AI agents. Inst
 
 *Screenshot of the hand-authored example. The public GitHub Pages demo makes no AI calls and hosts no room backend.*
 
+[**Try the review lab**](https://junghwan0516.github.io/agent-commonroom/review.html) · [Save the offline HTML](web/review.html) · [Actual model output](validation/build-events.json)
+
+Can eight missing events prove eight failed builds? Change the underlying logs, compare the real Qwen and Gemma answers, and export your own review. The [case contributed by @zimiDev](https://github.com/Junghwan0516/agent-commonroom/pull/2) inspired this experiment. We ran the models separately after merging the case. The lab reads selected files in your browser. It accepts Commonroom JSON up to 32 MiB with a unique Draft and Review linked to one task. Check the question yourself. The tally is a human assessment, and exported reviews include the selected answers.
+
 ## Start with one button
 
 Download the desktop ZIP, extract it completely, open Commonroom and type a task. Click **Download & run** on first use or **Run AI team** when ready. The app saves both responses in Conversation and Artifacts with a task awaiting your review. No terminal or account needed.
