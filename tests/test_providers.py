@@ -76,6 +76,17 @@ class DesktopTests(unittest.TestCase):
                     self.api(route,data,manager['token'])
             send.assert_not_called()
 
+    def test_review_case_routes(self):
+        for case in ('build-events','ci-runs'):
+            path='/review.html?case='+case
+            self.assertIn(b'id="runs"',self.api(path))
+            with self.assertRaises(HTTPError) as error:
+                self.api(path,token='invalid')
+            self.assertEqual(error.exception.code,403)
+        with self.assertRaises(HTTPError) as error:
+            self.api('/review.html?case=unknown')
+        self.assertEqual(error.exception.code,404)
+
     def test_one_key_and_no_retry_or_key_in_errors(self):
         data={**SETTINGS,'review':'openai'}
         del data['gemini_key']

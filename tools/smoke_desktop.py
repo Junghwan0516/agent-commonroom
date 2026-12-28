@@ -35,6 +35,11 @@ with tempfile.TemporaryDirectory() as temp:
             assert b'commonroom-server' in html and cookie and b'providerDialog' in html
             with urlopen(Request(base+'/review.html',headers={'Cookie':cookie})) as r:
                 assert b'Commonroom' in r.read() and 'nonce-' in r.headers['Content-Security-Policy']
+            for case in ('build-events','ci-runs'):
+                with urlopen(Request(base+'/review.html?case='+case,headers={'Cookie':cookie})) as r:
+                    page=r.read()
+                    assert b'id="sample"' in page and b'id="runs"' in page
+                    assert b'suggesting possible runner failures or delays' in page
             for asset in ('app.js','style.css','install.js','manifest.webmanifest','icon-192.png','icon-512.png'):
                 with urlopen(base+'/'+asset) as r:assert len(r.read())>0
             request=Request(base+'/api/message',json.dumps({'body':'Disposable native smoke test'}).encode(),{'Content-Type':'application/json','Cookie':cookie})

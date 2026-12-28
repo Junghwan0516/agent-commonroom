@@ -337,7 +337,7 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
                 return self.send(405, {'error': 'This stateless MCP endpoint uses POST; no SSE stream'})
             if api_only:
                 return self.send(404, {'error': 'API only'})
-            if self.path == '/review.html' and not public and desktop_dir is not None:
+            if self.path in ('/review.html', '/review.html?case=build-events', '/review.html?case=ci-runs') and not public and desktop_dir is not None:
                 identity = self.auth()
                 if not identity or identity[0] != 'human':
                     return self.send(403, {'error':'Local owner required'})

@@ -179,7 +179,7 @@ def dispatch(message, invoke, admin, catalog=TOOLS):
     method = message['method']
     if method == 'initialize':
         response['result'] = {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {}},
-                              'serverInfo': {'name': 'commonroom', 'version': '0.7.0'}}
+                              'serverInfo': {'name': 'commonroom', 'version': '0.7.1'}}
     elif method == 'ping':
         response['result'] = {}
     elif method == 'tools/list':

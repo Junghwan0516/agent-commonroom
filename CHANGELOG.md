@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Open Review Lab → 02 · Fewer builds to compare two hypothetical logs and recorded Qwen and Gemma answers offline. Thanks to @Raahym for the question in #3.
+- Switch between both cases, score each answer and export a case-specific review.
+- Check both local case URLs in each packaged desktop build.
+
 ## 0.7.0
 
 - Bundle the offline Review Lab and open linked artifact pairs directly with a general review rubric.
