@@ -56,7 +56,7 @@ def run(goal, *, engine=None, progress=lambda stage: None):
                     data['id'] = secrets.token_hex(8)
                 return request(f'http://127.0.0.1:{port}/mcp', data, token)
             rpc('initialize', dict(protocolVersion='2025-03-26', capabilities={},
-                                   clientInfo=dict(name='local-team', version='0.6.0')))
+                                   clientInfo=dict(name='local-team', version='0.7.0')))
             rpc('notifications/initialized', {}, True)
 
             def call(action, **args):

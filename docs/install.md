@@ -18,7 +18,7 @@ Your phone cannot run the bundled Python server or a desktop Ollama instance jus
 
 ## Desktop downloads
 
-Download the matching portable ZIP from [v0.6.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
+Download the matching portable ZIP from [v0.7.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
 
 | Platform | Start |
 | --- | --- |
@@ -51,3 +51,16 @@ Use the extracted executable with `--stdio` as a temporary MCP server, or `--loc
 Open the extracted program, enter a task and select **Download & run**. Allow about 1.61 GB of network traffic and at least 2 GB of free disk space for the initial setup. The next run uses **Run AI team**. If local Ollama already has both qwen3:8b and gemma3:12b, the app uses that pair immediately. The browser shows draft, review and download progress. Stop discards the pending result. An active generation may finish before stopping.
 
 The desktop runtime uses [llama.cpp b13729](https://github.com/ggml-org/llama.cpp/releases/tag/b13729) with the Q4_K_M variants of [Qwen2.5 0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) and [Qwen2.5 1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). Model downloads go directly to the provider. Generation uses the local computer. Model files live under the desktop data directory in models/. If a checksum fails, remove only the damaged model file and retry. The ordinary browser workspace shares saved results with room participants. The example website has no model runtime.
+
+## Optional API accounts
+
+The desktop app defaults to local generation. Type a task first, then open **GPT / Gemini · API**. Choose a writer and reviewer. Both can use the same service and model with one key. For mixed roles, supply each provider's key. Use a model ID available to your API account. The packaged app includes the HTTPS certificate bundle. For source installations using external providers install `certifi` in the Python environment.
+
+- [OpenAI API keys](https://platform.openai.com/api-keys) work with the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create). The adapter sends `store: false`.
+- [Google AI Studio keys](https://aistudio.google.com/apikey) work with [Gemini generateContent](https://ai.google.dev/api/generate-content).
+
+Click **Run API** only if you accept provider charges and data processing. Each run sends the task to the writer and the task plus the draft to the reviewer, with short instructions. Maximum two requests, each capped at 2,048 output tokens. No automatic retry. Stop cannot undo an already submitted request or its cost. The app retains no keys for later runs. A 401 or 403 usually calls for checking credentials and permissions, a 404 for checking the model ID, and a 429 for checking limits. Provider access varies by account.
+
+## Review a saved pair
+
+Select **Artifacts → Open in Review Lab** on a review card. The desktop server returns the selected task's Draft and Review only. Check the general criteria, add notes and download the report before closing the tab. Reports include the texts. The main Review Lab link opens the built-in exercise. No provider call is made during review.

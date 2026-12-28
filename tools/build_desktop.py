@@ -23,7 +23,7 @@ def main():
     from package_engine import bundle
     bundle(package/'engine', system)
     shutil.copy2(ROOT/'LICENSE',package/'LICENSE.txt')
-    (package/'START-HERE.txt').write_text('''Commonroom desktop server — v0.6.0 preview
+    (package/'START-HERE.txt').write_text('''Commonroom desktop server — v0.7.0 preview
 
 No separate Python installation required. Extract the entire ZIP first.
 Windows: open Commonroom.exe. macOS: open Start Commonroom.command.
@@ -43,6 +43,9 @@ Real external agents still need their own credentials and compatible tools.
 Remote phone/friend access needs your own HTTPS room deployment.
 Click Run AI team. First use may download 1.61 GB of local model files.
 Ollama is optional. Model files live in the data directory. A public example install is not a live room.
+
+Open Artifacts and choose Open in Review Lab for offline review.
+GPT / Gemini is optional. External API calls may bill your API accounts.
 
 Temporary MCP session: Commonroom --stdio
 Two-model task: Commonroom --local-team

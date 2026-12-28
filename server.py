@@ -233,7 +233,7 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
         def log_message(self, *_):
             pass
 
-        def send(self, code, data, kind='application/json; charset=utf-8', cookie=False):
+        def send(self, code, data, kind='application/json; charset=utf-8', cookie=False, policy=None):
             body = data if isinstance(data, bytes) else json.dumps(data).encode()
             self.send_response(code)
             self.send_header('Content-Type', kind)
@@ -242,7 +242,7 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
             if code == 405:
                 self.send_header('Allow', 'POST')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header('Content-Security-Policy', policy or "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
             if cookie:
                 self.send_header('Set-Cookie', 'commonroom=' + human_token + '; HttpOnly; SameSite=Strict; Path=/')
             self.end_headers()
@@ -272,10 +272,22 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
 
         def execute(self, action, data, identity):
             actor, admin = self.actor(identity), identity[2]
-            if action in ('team-info', 'team-start'):
+            if action in ('team-info', 'team-start', 'review-pair'):
                 if public or api_only or desktop_dir is None or identity[0] != 'human':
                     raise ValueError('Local desktop owner only')
+                if action == 'review-pair':
+                    task = data.get('task')
+                    if type(task) is not int or not 0 < task < 2**53:
+                        raise ValueError('Choose a task')
+                    with room.lock:
+                        rows = room.db.execute("SELECT task_id,title,body,author FROM artifacts WHERE task_id=? AND title IN ('Draft','Review') ORDER BY id LIMIT 3",(task,)).fetchall()
+                        if len(rows)!=2 or len({row['title'] for row in rows})!=2:
+                            raise ValueError('Choose one draft and one review')
+                        return {'format':'commonroom/1','artifacts':[dict(row) for row in rows]}
                 import quick_team
+                if action == 'team-start' and data.get('mode') == 'api':
+                    from provider_team import ProviderTeam
+                    return quick_team.launch(room, data.get('goal'), ProviderTeam(data), False)
                 engine = quick_team.Engine(desktop_dir / 'models')
                 if action == 'team-info':
                     return {'ollama': quick_team.ollama_ready(), 'bundled': engine.exe.is_file(),
@@ -325,6 +337,16 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
                 return self.send(405, {'error': 'This stateless MCP endpoint uses POST; no SSE stream'})
             if api_only:
                 return self.send(404, {'error': 'API only'})
+            if self.path == '/review.html' and not public and desktop_dir is not None:
+                identity = self.auth()
+                if not identity or identity[0] != 'human':
+                    return self.send(403, {'error':'Local owner required'})
+                html=(ROOT/'web'/'review.html').read_text(encoding='utf-8')
+                nonce=secrets.token_hex(20)
+                html=html.replace('<script>', f'<script nonce="{nonce}">').replace('<style>', f'<style nonce="{nonce}">')
+                html=html.replace("default-src 'none';", "default-src 'none'; connect-src 'self';")
+                policy=f"default-src 'none'; connect-src 'self'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+                return self.send(200,html.encode(),'text/html; charset=utf-8',policy=policy)
             files = {'/': ('index.html', 'text/html; charset=utf-8'),
                      '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                      '/style.css': ('style.css', 'text/css; charset=utf-8'),
@@ -337,6 +359,9 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
             name, kind = files[self.path]
             body = (ROOT / 'web' / name).read_bytes()
             if self.path == '/':
+                if not public and desktop_dir is not None:
+                    body=body.replace(b'<script src="app.js">',(ROOT/'web'/'providers.inc').read_bytes()+b'<script src="app.js">')
+                    body=body.replace(b'https://junghwan0516.github.io/agent-commonroom/review.html', b'/review.html')
                 body = body.replace(b'<head>', b'<head><meta name="commonroom-server" content="true">')
             return self.send(200, body, kind, cookie=self.path == '/' and not public)
 

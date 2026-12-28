@@ -28,15 +28,19 @@ function render(){
  state.messages.forEach(m=>{const row=node('article',undefined,'message');row.append(node('span',m.author[0],'avatar'));const content=node('div',undefined,'content');content.append(node('strong',m.author),node('span',live?'Room record':'Example / local edit','stamp'),node('pre',m.body));row.append(content);messages.append(row);});
  const tasks=$('#tasks');tasks.replaceChildren();['todo','doing','review','done'].forEach(status=>{const col=node('div',undefined,'column');col.append(node('h3',({todo:'To do',doing:'In progress',review:'Needs review',done:'Done'})[status]));state.tasks.filter(t=>t.status===status).forEach(t=>{const card=node('div',undefined,'task');card.append(node('p',t.title),node('small',t.owner));const sel=node('select');sel.setAttribute('aria-label','Status: '+t.title);['todo','doing','review','done'].forEach(v=>{const o=node('option',v);o.value=v;sel.append(o);});sel.value=t.status;if(live&&!state.manager&&t.owner!==state.self_name+' ['+state.self_id+']')sel.disabled=true;sel.onchange=()=>mutate('transition',{id:t.id,version:t.version,status:sel.value});card.append(sel);if(live&&state.agents.length&&(state.manager||t.owner===state.self_name+' ['+state.self_id+']')){const assign=node('select');assign.setAttribute('aria-label','Assign: '+t.title);const prompt=node('option','Assign to agent…');prompt.value='';assign.append(prompt);state.agents.forEach(a=>{const opt=node('option',a.name);opt.value=a.id;assign.append(opt);});assign.onchange=()=>{if(assign.value)mutate('assign',{id:t.id,version:t.version,agent_id:assign.value});};card.append(assign);}col.append(card);});tasks.append(col);});
  const linked=$('#artifacttask'),selected=linked.value;linked.replaceChildren(node('option','No linked task'));linked.firstChild.value='';state.tasks.filter(t=>!live||state.manager||t.owner===state.self_name+' ['+state.self_id+']').forEach(t=>{const o=node('option','#'+t.id+' · '+t.title);o.value=t.id;linked.append(o);});linked.value=selected;
- const files=$('#files');files.replaceChildren();if(!state.artifacts.length)empty(files,'Nothing hidden in the chat.','Save drafts, reviews and final deliverables here.');state.artifacts.forEach((f,i)=>{const card=node('article',undefined,'artifact');const head=node('header');const button=node('button','Download .md');button.onclick=()=>save('commonroom-artifact-'+f.id+'.md',f.body);const proof=node('button','Download evidence .json');proof.onclick=()=>save('commonroom-artifact-'+f.id+'.json',JSON.stringify({format:'commonroom-artifact/1',artifact:f},null,2),'application/json');head.append(node('h3',f.title),button,proof);card.append(head,node('p',f.author+' · artifact '+(i+1),'muted'),node('pre',f.body));if(f.task_id)card.append(node('p','Linked task #'+f.task_id,'muted'));card.append(node('small',f.sha256?'Content SHA-256: '+f.sha256:'No fingerprint · example or legacy record','fingerprint'));files.append(card);});
+ const files=$('#files');files.replaceChildren();if(!state.artifacts.length)empty(files,'Nothing hidden in the chat.','Save drafts, reviews and final deliverables here.');state.artifacts.forEach((f,i)=>{const card=node('article',undefined,'artifact');const head=node('header');const button=node('button','Download .md');button.onclick=()=>save('commonroom-artifact-'+f.id+'.md',f.body);const proof=node('button','Download evidence .json');proof.onclick=()=>save('commonroom-artifact-'+f.id+'.json',JSON.stringify({format:'commonroom-artifact/1',artifact:f},null,2),'application/json');head.append(node('h3',f.title),button,proof);card.append(head,node('p',f.author+' · artifact '+(i+1),'muted'),node('pre',f.body));if(f.task_id)card.append(node('p','Linked task #'+f.task_id,'muted'));card.append(node('small',f.sha256?'Content SHA-256: '+f.sha256:'No fingerprint · example or legacy record','fingerprint'));if($('#providerDialog')&&f.title==='Review'&&f.task_id&&state.artifacts.some(a=>a.title==='Draft'&&a.task_id===f.task_id)){
+ const lab=node('a',language==='ko'?'Review Lab에서 검토':'Open in Review Lab','lab-link');
+ lab.href='/review.html#task='+f.task_id;lab.target='_blank';lab.rel='noreferrer';card.append(lab);
+}files.append(card);});
  if(live&&(!state.manager||state.supports_model_run===false))$('#run').disabled=true;
+ if($('#openAPI'))$('#openAPI').disabled=state.run?.status==='running';
  if(useTeam){teamView();return;}
- if(live&&state.run){$('#runstatus').textContent=state.run.status+' · '+state.run.step+'/3 · '+state.run.model+(state.run.error?' · '+state.run.error:'');busy=state.run.status==='running';$('#run').disabled=busy||!state.manager||state.supports_model_run===false;$('#stop').hidden=!busy||!state.manager;}
+ if(live&&state.run){$('#runstatus').textContent=state.run.status+' · '+state.run.step+'/'+(state.run.limit||3)+' · '+state.run.model+(state.run.error?' · '+state.run.error:'');busy=state.run.status==='running';$('#run').disabled=busy||!state.manager||state.supports_model_run===false;$('#stop').hidden=!busy||!state.manager;}
 }
 async function refresh(){if(!live||document.hidden)return;try{const r=await fetch('/api/state',{headers:accessToken?{'Authorization':'Bearer '+accessToken}:{}});if(!r.ok)throw Error('Disconnected');const previous=state.run;
  state=await r.json();
  if(team&&state.run?.team&&state.run.status==='complete'){
-  team.missing=0;
+  if(!state.run.external)team.missing=0;
   if(previous?.status==='running')switchTab('artifacts');
  }
  render();}catch(e){$('#runstatus').textContent='Connection lost. Reopen the local server.';}}
@@ -85,6 +89,7 @@ $('#historyload').onclick=async()=>{
 $('#historyexport').onclick=()=>{if(historyPage)save('commonroom-history-page.json',JSON.stringify(historyPage,null,2),'application/json');};
 function teamView(){
  const k=language==='ko', j=state.run, active=j?.status==='running';
+ if($('#openAPI'))$('#openAPI').disabled=active;
  const mb=Math.ceil(team.missing/1000000);
  $('#teaminfo').hidden=!useTeam;
  $('#teamtoggle').hidden=!state.model||active;
@@ -100,13 +105,53 @@ function teamView(){
  if(!j)return;
  const steps={prepare:k?'준비 중':'Preparing',verify:k?'파일 확인 중':'Checking files',draft:k?'1/2 초안 작성 중':'1/2 Writing draft',review:k?'2/2 검토 중':'2/2 Reviewing',save:k?'저장 중':'Saving'};
  const finished={complete:k?'완료 · 대화와 결과물에서 확인하세요':'Ready · see Conversation and Artifacts',stopped:k?'중단됨':'Stopped',failed:(k?'실패 · 인터넷, 저장 공간, 메모리를 확인한 뒤 다시 실행하세요. ':'Failed · check connection, storage and RAM, then retry. ')+(j.error||'')};
+ if(j.external&&j.status==='failed'){
+  $('#runstatus').textContent=(k?'API 실행 실패 · 키, 모델 ID, 할당량 확인 · ':'API failed · check key, model ID and quota · ')+j.error;return;
+ }
  $('#runstatus').textContent=active?(steps[j.stage]||j.stage||j.model):finished[j.status];
+}
+function setupProviders(){
+ const dialog=$('#providerDialog'),form=$('#providerForm');
+ const open=node('button','GPT / Gemini · API');open.id='openAPI';
+ $('.goal-footer').prepend(open);
+ const providers=['openai','gemini'];
+ function clearKeys(){for(const p of providers)$('#'+p+'Key').value='';}
+ function sync(){
+  for(const p of providers){
+   const box=$('#'+p+'Box');
+   box.hidden=box.disabled=![$('#draftProvider').value,$('#reviewProvider').value].includes(p);
+   if(box.hidden)$('#'+p+'Key').value='';
+  }
+ }
+ $('#draftProvider').onchange=$('#reviewProvider').onchange=sync;
+ open.onclick=()=>{
+  const k=language==='ko';
+  if(!$('#goal').value.trim()){toast(k?'할 일을 먼저 입력하세요.':'Enter your task first.');$('#goal').focus();return;}
+  $('#providerHelp').textContent=k?'작업을 초안 서비스에, 작업과 초안을 검토 서비스에 보냅니다. 결과는 작업실 참여자와 공유됩니다.':'The writer receives your task. The reviewer receives the task and draft. Participants can read saved results.';
+  $('#charges').textContent=k?'최대 2회 호출하며 키 소유자에게 API 요금이 발생할 수 있습니다. 키는 이번 실행에만 사용합니다.':'Up to two requests may incur charges on your API accounts. Keys are used for this run only.';
+  sync();dialog.showModal();
+ };
+ $('#cancelAPI').onclick=()=>dialog.close();
+ dialog.addEventListener('close',clearKeys);
+ window.addEventListener('pagehide',clearKeys);
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const payload={goal:$('#goal').value.trim(),mode:'api',confirm_api:true,draft:$('#draftProvider').value,review:$('#reviewProvider').value};
+  for(const p of new Set([payload.draft,payload.review])){
+   payload[p+'_model']=$('#'+p+'Model').value.trim();
+   payload[p+'_key']=$('#'+p+'Key').value.trim();
+  }
+  clearKeys();dialog.close();open.disabled=true;
+  try{await api('team-start',payload);switchTab('conversation');await refresh();}
+  catch(e){toast(e.message);open.disabled=false;}
+ };
 }
 async function detectTeam(){
  if(!local||!live||state.self_id!=='human')return;
  try{
   const info=await api('team-info',{});
-  if(!info.ollama&&!info.bundled)return;
+  if($('#providerDialog')){setupProviders();$('.lab-link').textContent='Review Lab · AI 답변 검토';}
+  if(!info.ollama&&!info.bundled){if(!state.model)$('#run').hidden=true;return;}
   team={...info,missing:info.ollama?0:info.missing};useTeam=true;
   $('.download-panel').hidden=true;
   if(navigator.language.startsWith('ko')){language='ko';translate();}

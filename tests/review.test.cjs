@@ -42,3 +42,23 @@ test('review lab compares scenarios and isolates selected evidence',async t=>{
  assert.equal(report.checked.Draft[0],true);
  assert.ok(!JSON.stringify(report).includes('exclude me'));
 });
+
+test('desktop task uses a general rubric and local pair endpoint only',async t=>{
+ const dom=new JSDOM(fs.readFileSync('web/review.html','utf8'),{
+  runScripts:'dangerously',url:'http://127.0.0.1:4178/review.html#task=42',
+  beforeParse(w){
+   w.fetch=async(path,options)=>{
+    assert.equal(path,'/api/review-pair');
+    assert.equal(JSON.parse(options.body).task,42);
+    return {ok:true,json:async()=>({format:'commonroom/1',artifacts:['Draft','Review'].map(title=>({title,task_id:42,body:'saved '+title,author:'AI'}))})};
+   };
+  }
+ });
+ t.after(()=>dom.window.close());
+ await new Promise(resolve=>setImmediate(resolve));
+ const doc=dom.window.document;
+ assert.match(doc.querySelector('#answers').textContent,/saved Review/);
+ assert.doesNotMatch(doc.querySelector('#answers').textContent,/8 vs 1/);
+ assert.equal(doc.querySelector('#save').disabled,false);
+ assert.equal(doc.querySelector('h1').hidden,true);
+});

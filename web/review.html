@@ -43,7 +43,13 @@
 const $=id=>document.getElementById(id),sample=JSON.parse($('sample').textContent);
 let ko=navigator.language.startsWith('ko'),mode=0,pairs=[],selected=0,marks=[],original=true;
 const tr=(en,kr)=>ko?kr:en;
-const criteria=[
+if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname))document.querySelector('nav a').href='/';
+const desktopTask=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)&&/^#task=[1-9]\d*$/.test(location.hash);
+const criteria=desktopTask?[
+ ['Addresses the task','요청한 작업에 답함'],
+ ['Separates evidence from assumptions','근거와 가정을 구분함'],
+ ['Provides a practical next step','실행 가능한 다음 단계를 제시함']
+]:[
  ['Correctly compares missing events (8 vs 1)','누락 기록 8건과 1건을 올바르게 비교'],
  ['Leaves unsupported outcomes unknown','근거 없는 성공·실패 판단 보류'],
  ['Checks runner outcomes and collector delivery','실행 결과와 수집기 전송 기록 모두 확인']
@@ -99,7 +105,8 @@ function paint(){
  $('sourceinfo').textContent=original?tr('Recorded local responses. Check only the criteria each answer meets.','실제 로컬 실행 원문입니다. 각 답변이 충족한 항목만 체크하세요.'):tr('Imported text. Confirm it answers the same question before scoring.','불러온 내용이 같은 질문에 대한 답변인지 확인한 뒤 채점하세요.');
  document.querySelector('details').parentElement.hidden=!original;
  $('question').textContent=original?tr('Can you spot what the reviewer missed?','검토 AI도 놓친 오류를 찾아보세요'):tr('Your selected answers','선택한 내 답변');
- $('models').textContent=original?'02 / QWEN 3 → GEMMA 3':'02 / IMPORT · #'+pairs[selected].id;
+ if(desktopTask)$('sourceinfo').textContent=tr('Saved in your local room. Tick only criteria met by each answer.','작업실에 저장된 답변입니다. 각 답변이 충족한 항목만 체크하세요.');
+ $('models').textContent=desktopTask?'REVIEW LAB / #'+pairs[selected].id:original?'02 / QWEN 3 → GEMMA 3':'02 / IMPORT · #'+pairs[selected].id;
  score();
 }
 function choose(i){
@@ -135,8 +142,23 @@ $('copy').onclick=async()=>{
  catch{window.getSelection().selectAllChildren($('goal'));$('error').textContent=tr('Copy the highlighted text.','선택된 질문을 복사하세요.')}
 };
 $('save').onclick=()=>{
- const report={format:'commonroom-human-review/1',case:'build-events',source:original?'recorded':'user-selected',answers:pairs[selected],criteria:criteria.map(c=>tr(...c)),checked:{Draft:marks[0],Review:marks[1]},notes:$('notes').value};
+ const report={format:'commonroom-human-review/1',case:desktopTask?'workspace':'build-events',source:original?'recorded':'user-selected',answers:pairs[selected],criteria:criteria.map(c=>tr(...c)),checked:{Draft:marks[0],Review:marks[1]},notes:$('notes').value};
  const link=el('a','');link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));link.download='review-'+pairs[selected].id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
 };
-load(sample);translate();
+if(desktopTask){
+ for(const n of document.querySelectorAll('main > *')){
+  if(n.id==='models')break;
+  n.hidden=true;
+ }
+ $('goal').parentElement.hidden=true;
+ $('reset').hidden=true;
+ $('sourceinfo').textContent='';
+ $('save').disabled=true;
+ $('question').textContent=tr('Loading your task…','작업 불러오는 중…');
+ $('lang').disabled=true;
+ fetch('/api/review-pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:Number(location.hash.slice(6))})})
+ .then(r=>{if(!r.ok)throw Error();return r.json()})
+ .then(data=>{load(data);translate();$('save').disabled=false;$('lang').disabled=false;})
+ .catch(()=>{$('question').textContent=tr('Unable to open this pair. Return to Artifacts and try again.','결과물을 열 수 없습니다. 작업실 결과물에서 다시 시도하세요.');});
+}else{load(sample);translate();}
 </script></body></html>

@@ -46,3 +46,7 @@ Use a disposable local room only. Install the test-only SDK separately and set `
 [Recorded local run](build-events.json) uses the question and context from [PR #2](https://github.com/Junghwan0516/agent-commonroom/pull/2). The contributor supplied a fictional problem. We executed the models after merging. The prompt did not include the proposed answer. The two alternative runner logs in the [review lab](../web/review.html) are hypothetical. Neither is an observation from a real build.
 
 Qwen recommended assuming success without exit codes. Gemma challenged that assumption but confused missing records with actual incompletion and reversed the direction of the comparison. The task remains under review. Verify stored text with `python3 evidence.py verify validation/build-events.json`. Reproduce the UI checks with `node --test tests/review.test.cjs` and jsdom 26.1.0 installed as a test dependency.
+
+## v0.7.0 desktop review and provider support
+
+The desktop flow was exercised with a local HTTP server and simulated OpenAI and Gemini responses. Tests cover distinct keys, same-provider selection, excluded room credentials, rejected manager requests, no retries and the general task rubric. No live paid API call was made. The native smoke workflow checks the bundled form, local lab page and task-pair endpoint with actual compact model output.

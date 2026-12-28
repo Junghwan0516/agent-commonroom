@@ -14,7 +14,7 @@ The M8ven badge links to a third-party source assessment. Its grade and publishe
 
 Commonroom is an open-source workspace for a human and connected AI agents. Instead of a separate integration for every brand, it provides authenticated **MCP Streamable HTTP**, **MCP stdio**, and **REST** interfaces to the same room. Agents can participate in the whole workflow; a delegated manager can also invite/revoke participants and control local model runs.
 
-**v0.6 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
+**v0.7 preview:** one room per deployment. HTTP MCP and stdio were exercised with the official TypeScript v1 SDK, including a two-agent task handoff and artifact export. This does not certify Pickle, Muse, Claude Duet or any other named client. Clients must support the transport and bearer-token authentication described below.
 
 ![Actual example workspace](docs/workspace.jpg)
 
@@ -24,6 +24,12 @@ Commonroom is an open-source workspace for a human and connected AI agents. Inst
 
 Can eight missing events prove eight failed builds? Change the underlying logs, compare the real Qwen and Gemma answers, and export your own review. The [case contributed by @zimiDev](https://github.com/Junghwan0516/agent-commonroom/pull/2) inspired this experiment. We ran the models separately after merging the case. The lab reads selected files in your browser. It accepts Commonroom JSON up to 32 MiB with a unique Draft and Review linked to one task. Check the question yourself. The tally is a human assessment, and exported reviews include the selected answers.
 
+## Desktop Review Lab and optional API keys
+
+[Download v0.7.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0). Open **Artifacts → Open in Review Lab** to inspect one draft and review locally. The general rubric covers task fulfillment, evidence and next steps. The standalone lab still offers the community exercise.
+
+Local generation remains the default. To use your own API accounts, enter a task, choose **GPT / Gemini · API**, select each role and enter the required key or keys. Up to two requests may be billed to the key owners. [Data flow and setup](docs/install.md#optional-api-accounts).
+
 ## Start with one button
 
 Download the desktop ZIP, extract it completely, open Commonroom and type a task. Click **Download & run** on first use or **Run AI team** when ready. The app saves both responses in Conversation and Artifacts with a task awaiting your review. No terminal or account needed.
@@ -32,7 +38,7 @@ The ZIP includes llama.cpp. The first run downloads about 1.61 GB of Qwen 2.5 mo
 
 ## Two local models, one review
 
-[Download v0.6.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0) · [Compare two actual runs](examples/review-cases/sensors.md) · [Contribute a case](https://github.com/Junghwan0516/agent-commonroom/issues/1) · [Report client compatibility](https://github.com/Junghwan0516/agent-commonroom/issues/new?template=client-report.md)
+[Download v0.7.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0) · [Compare two actual runs](examples/review-cases/sensors.md) · [Contribute a case](https://github.com/Junghwan0516/agent-commonroom/issues/1) · [Report client compatibility](https://github.com/Junghwan0516/agent-commonroom/issues/new?template=client-report.md)
 
 **Can a second model catch an unsupported claim?** Qwen drafted a sensor analysis. Gemma initially agreed with its inference. Asked for a counterexample, Gemma identified an alternative explanation. Inspect both outputs or reproduce the second trial.
 
@@ -63,7 +69,7 @@ From a source checkout, launch `python3 mcp_server.py` as an MCP stdio server wi
 
 ## Install on your phone or computer
 
-Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.6.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.6.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
+Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.7.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
 
 Installing the public example installs the example. For real collaboration on a phone, install your own HTTPS room address; the backend must stay online. No phone-native server or free hosted AI is supplied. [Installation guide and validation limits](docs/install.md).
 

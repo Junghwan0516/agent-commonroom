@@ -103,6 +103,8 @@ def launch(room, goal, engine, use_ollama):
         room.cancel.clear()
         job = dict(status='running', model='Qwen + Gemma' if use_ollama else 'Qwen2.5',
                    step=0,limit=2,stage='prepare',team=True)
+        if hasattr(engine,'routes'):
+            job.update(model=' → '.join(engine.models), external=True)
         room.run = job
 
     def progress(stage):
@@ -132,5 +134,11 @@ def launch(room, goal, engine, use_ollama):
             with room.lock:
                 job.update(status='stopped' if room.cancel.is_set() else 'failed',
                            error=type(error).__name__+' at '+job['stage'])
+                if job.get('external'):
+                    code=str(error)
+                    job['error']=code if code in ('400','401','403','404','429','incomplete') else 'request failed'
+        finally:
+            if hasattr(engine,'routes'):
+                engine.routes.clear()
     threading.Thread(target=work,daemon=True).start()
     return {'ok':True}

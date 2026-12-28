@@ -31,3 +31,9 @@ Anyone who controls the process input can read or change its temporary records. 
 ## Desktop model setup
 
 Only the local owner can start desktop setup. It is unavailable over public-origin mode, to participant tokens and through MCP. Two fixed model revisions are fetched over HTTPS and verified before use. Desktop packages include a pinned native llama.cpp runtime. Each generation uses a fixed executable and arguments with a temporary prompt file. Model output is text. The local machine and its processes are trusted. This path consumes local storage, bandwidth and compute.
+
+## Optional external providers
+
+The desktop owner can explicitly submit per-run API credentials over loopback. Enter credentials only on a trusted computer in the locally launched app. The application clears the input fields after submission or dismissal and does not write provider keys to SQLite, exports, logs or browser storage. The browser and server handle keys in memory during the request. Room data, including the goal and successful answers, remains readable by participants. Keep credentials out of the goal and model ID.
+
+Provider requests use fixed HTTPS destinations, no redirects, no automatic retries and no server-supplied account. The reviewer receives the writer's draft as well as the task. Provider retention and billing rules apply. The hosted example, public-origin server, MCP tools and participant tokens cannot initiate this mode. Review Lab reads one task pair through an owner-only local endpoint.

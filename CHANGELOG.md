@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Bundle the offline Review Lab and open linked artifact pairs directly with a general review rubric.
+- Choose OpenAI or Gemini independently for drafting and review with your own per-run keys. Local inference remains the default.
+- Test owner access, secret handling, provider response parsing and the desktop handoff with simulated API responses.
+
 ## 0.6.0
 
 - Start two local assistants from the desktop workspace. The first click can fetch two checksum-verified compact models. Existing local Qwen and Gemma installations are detected automatically.

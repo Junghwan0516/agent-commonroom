@@ -32,7 +32,9 @@ with tempfile.TemporaryDirectory() as temp:
                     break
                 except OSError:time.sleep(.25)
             else:raise RuntimeError('Packaged server readiness timeout')
-            assert b'commonroom-server' in html and cookie
+            assert b'commonroom-server' in html and cookie and b'providerDialog' in html
+            with urlopen(Request(base+'/review.html',headers={'Cookie':cookie})) as r:
+                assert b'Commonroom' in r.read() and 'nonce-' in r.headers['Content-Security-Policy']
             for asset in ('app.js','style.css','install.js','manifest.webmanifest','icon-192.png','icon-512.png'):
                 with urlopen(base+'/'+asset) as r:assert len(r.read())>0
             request=Request(base+'/api/message',json.dumps({'body':'Disposable native smoke test'}).encode(),{'Content-Type':'application/json','Cookie':cookie})
@@ -67,6 +69,7 @@ with tempfile.TemporaryDirectory() as temp:
                     assert row['task_id']==2 and row['body'].strip()
                     assert hashlib.sha256(row['body'].encode()).hexdigest()==row['sha256']
                 assert post('team-info',{})['missing']==0
+                assert len(post('review-pair',{'task':2})['artifacts'])==2
                 print('Fresh download and two compact model generations passed')
             token=Path(temp)/'data/owner.token';assert token.exists()
             print(json.dumps({'system':meta['system'],'architecture':meta['architecture'],'native_http_assets_and_write':'passed','task_linked_fingerprint_and_history':'passed','separate_python_required':False}))
