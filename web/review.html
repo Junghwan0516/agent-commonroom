@@ -5,10 +5,26 @@
 <title>Commonroom · Review lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#173932;font:16px/1.6 system-ui,sans-serif}main,nav{width:min(1040px,92%);margin:auto}nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav{padding:24px 0;border-bottom:1px solid #cbdbd2}a{color:#17644f}nav a:first-child{font-size:20px;font-weight:800;text-decoration:none}h1{font-size:clamp(30px,5vw,54px);line-height:1.1;letter-spacing:-.04em;margin:18px 0}h2{font-size:21px;margin:0}p{margin:10px 0}section,article{background:white;border:1px solid #d6e0d8;border-radius:18px;padding:clamp(16px,3vw,30px);margin:20px 0}small,.label{color:#4d665c}.label{font-size:12px;font-weight:800;letter-spacing:.12em;margin-top:30px}button,.file,select{border:1px solid #b8cfc4;border-radius:9px;padding:10px 13px;background:white;color:#194939;font:inherit;cursor:pointer}button[aria-pressed=true],#save{background:#164f40;color:white}button:hover,.file:hover{border-color:#164f40}.choices{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid article{margin:0;min-width:0}.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:16px 0}.dots i{aspect-ratio:1.6;border-radius:3px;background:#1e8064}.dots .gap{background:#fee8c6;border:1px dashed #ae611e}.verdict{background:#e8f3e5;padding:16px;border-radius:10px;margin-top:18px}.answer{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;font-size:15px}.mark{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.mark input{margin-top:6px;accent-color:#206448}textarea{width:100%;font:inherit;border:1px solid #b8cfc4;border-radius:10px;padding:12px;margin:10px 0}footer{margin:28px 0 50px}#error{color:#933a1f}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e9a43e}input[type=file]{max-width:100%} @media(max-width:680px){.grid{grid-template-columns:1fr}button{font-size:14px}}
+.cases{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.cases a{padding:6px 12px;border-radius:24px;text-decoration:none;font-weight:650}
+.cases a[aria-current]{background:#173932;color:#d4f482}
+[hidden]{display:none!important}
+.bar{height:20px;background:#edf1ef;border-radius:6px;margin-top:12px}
+.bar div{background:#13775e;height:100%;border-radius:6px}
+#counts strong{font-size:19px}
+#result{min-height:84px}
+mark{background:#def696;color:#133c30}
+#answers article{border-top:5px solid #20725b}
+#answers small{font-weight:700}
+#answers article+article{border-top-color:#b4d950}
 </style></head>
 <body><nav><a href="https://junghwan0516.github.io/agent-commonroom/">commonroom / Review lab</a><button id="lang">한국어</button></nav>
 <main>
-<div class="label">01 / BUILD EVENTS · <a href="https://github.com/Junghwan0516/agent-commonroom/pull/2">CASE BY @zimiDev</a></div>
+<div class="cases">
+<a href="?case=build-events" data-ko="01 · 누락된 완료 기록">01 · Missing events</a>
+<a href="?case=ci-runs" data-ko="02 · 빌드 완료 건수 감소">02 · Fewer builds</a>
+</div>
+<div class="label">01 / <a href="https://github.com/Junghwan0516/agent-commonroom/pull/2">CASE BY @zimiDev</a></div>
 <h1 data-ko="월요일에 더 많이 실패했을까요?">Did more builds fail on Monday?</h1>
 <p data-ko="두 날 모두 50건씩 실행 예정이었습니다. 초록색은 대시보드에 완료 기록이 있는 건, 주황색은 기록이 없는 건입니다.">50 builds were scheduled each day. Green means a completion event was recorded. Orange means the event is missing.</p>
 <section>
@@ -39,16 +55,40 @@
 <footer><a href="review.html" download="review.html" data-ko="오프라인 파일 저장">Save offline HTML</a> · <a href="https://github.com/Junghwan0516/agent-commonroom/blob/main/validation/build-events.json" data-ko="실행 원본 JSON">Raw trial</a> · <a href="https://github.com/Junghwan0516/agent-commonroom/blob/main/CONTRIBUTING.md" data-ko="새 문제 기여하기">Contribute another case</a></footer>
 </main>
 <script type="application/json" id="sample">{"format": "commonroom/1", "mode": "local-team", "messages": [], "tasks": [{"id": 1, "title": "A CI dashboard recorded completion events for 42 of 50 scheduled builds on Monday and 49 of 50 on Tuesday. Did more builds fail on Monday? The dashboard uses a separate event collector. No exit codes", "owner": "gemma3:12b [4922c0d5126b56f2]", "status": "review", "version": 2}], "artifacts": [{"id": 1, "title": "Draft", "body": "To determine if more builds failed on Monday, check the exit codes for all 50 builds on both days, as they indicate success or failure. Since only completion events are recorded, exit codes are critical. For missing evidence (e.g., uncollected exit codes), investigate the event collector's logs for errors or gaps. If exit codes are unavailable, assume builds succeeded unless proven otherwise. Prioritize verifying exit codes to accurately assess failure rates.", "author": "qwen3:8b [3350f51ba1092372]", "created": 1798469165.869528, "task_id": 1, "sha256": "ce3e0a4b8037bae8d91f3a6e663ed8d0b3f779cd060ba52c371950b2ba680b79"}, {"id": 2, "title": "Review", "body": "**Assessment:** The draft correctly identifies the need for exit codes but overstates the certainty of assuming success with missing data. It conflates completion events (observed) with failure (inferred).\n\n**Counterexample:** A build could complete (recorded) but still fail due to a non-zero exit code.\n\n**Corrected Answer:** Completion events (42/50, 49/50) show fewer builds *didn't* complete on Monday. To determine if *more* builds failed on Monday, examine exit codes. Missing exit codes require investigation of the event collector logs. Without exit codes, we *cannot* definitively conclude whether more builds failed on Monday; the data is inconclusive.", "author": "gemma3:12b [4922c0d5126b56f2]", "created": 1798469174.691256, "task_id": 1, "sha256": "e09b9fb064e27f7078b9fff0c9fc579e55fb221cdb593e3aa3f730c5b36aa0e2"}], "agents": [{"id": "3350f51ba1092372", "name": "qwen3:8b", "manager": false}, {"id": "4922c0d5126b56f2", "name": "gemma3:12b", "manager": false}], "run": null, "goal": "A CI dashboard recorded completion events for 42 of 50 scheduled builds on Monday and 49 of 50 on Tuesday. Did more builds fail on Monday? The dashboard uses a separate event collector. No exit codes or artifacts have been checked. Explain what to check and how to handle missing evidence.", "inference": [{"model": "qwen3:8b", "generated_tokens": 91}, {"model": "gemma3:12b", "generated_tokens": 145}]}</script>
+<script type="application/json" id="runs">{"format": "commonroom/1", "mode": "local-team", "messages": [], "tasks": [{"id": 1, "title": "In a fictional project, the dashboard shows 48 completed builds on Monday and 31 on Tuesday, grouped by completion date. Both days had 50 pushes. No scheduler or runner logs have been checked. Why did", "owner": "gemma3:12b [cf96bf4d976f9359]", "status": "review", "version": 2}], "artifacts": [{"id": 1, "title": "Draft", "body": "The dashboard showed fewer builds on Tuesday despite equal pushes, suggesting possible runner failures or delays. Runners may have been overloaded, offline, or misconfigured. Check runner status, logs, and resource availability. Verify if builds were queued or failed silently. Confirm if all pushes triggered builds and if runners were properly assigned. Investigate scheduler and runner logs for errors or bottlenecks.", "author": "qwen3:8b [bb7570a148d4c08c]", "created": 1798470905.36384, "task_id": 1, "sha256": "d390e03129152cc43f2e796189fa61f81f6241001aea1a1e0be6414071d65ff8"}, {"id": 2, "title": "Review", "body": "**Assessment:** The draft infers runner failure as the primary cause based on the observed fact of fewer builds. This is an assumption, not a certainty. Other factors could explain the difference.\n\n**Counterexample:** A code change on Tuesday might have introduced a build failure, preventing completion despite pushes.\n\n**Corrected Answer:** The dashboard discrepancy requires investigation. Observed: Fewer builds Tuesday despite equal pushes. Possible explanations include build failures, resource constraints, or scheduler issues. Check build logs, runner status, and scheduler logs to identify the root cause, rather than assuming runner failure.", "author": "gemma3:12b [cf96bf4d976f9359]", "created": 1798470911.995689, "task_id": 1, "sha256": "55b430c2aca26f9c802380b575d4c9c6af7163f07ba112a993b483abfb31d8ff"}], "agents": [{"id": "bb7570a148d4c08c", "name": "qwen3:8b", "manager": false}, {"id": "cf96bf4d976f9359", "name": "gemma3:12b", "manager": false}], "run": null, "goal": "In a fictional project, the dashboard shows 48 completed builds on Monday and 31 on Tuesday, grouped by completion date. Both days had 50 pushes. No scheduler or runner logs have been checked. Why did the dashboard show fewer completed builds on Tuesday? Did the runners fail? What should we check?", "inference": [{"model": "qwen3:8b", "generated_tokens": 77}, {"model": "gemma3:12b", "generated_tokens": 117}]}</script>
 <script>
-const $=id=>document.getElementById(id),sample=JSON.parse($('sample').textContent);
+const $=id=>document.getElementById(id);
 let ko=navigator.language.startsWith('ko'),mode=0,pairs=[],selected=0,marks=[],original=true;
 const tr=(en,kr)=>ko?kr:en;
 if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname))document.querySelector('nav a').href='/';
 const desktopTask=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)&&/^#task=[1-9]\d*$/.test(location.hash);
+const runs=!desktopTask&&new URLSearchParams(location.search).get('case')==='ci-runs';
+const sample=JSON.parse($(runs?'runs':'sample').textContent);
+document.querySelectorAll('.cases a')[Number(runs)].setAttribute('aria-current','page');
+if(runs){
+ const label=document.querySelector('.label a');
+ label.href=label.href.replace('/pull/2','/pull/3');
+ label.textContent='CASE BY @Raahym';
+ document.querySelector('footer a:nth-child(2)').href='https://github.com/Junghwan0516/agent-commonroom/blob/main/validation/ci-runs.json';
+ const set=(selector,en,kr)=>{
+  const n=document.querySelector(selector);n.textContent=en;n.dataset.ko=kr;
+ };
+ set('h1','Did the runners fail on Tuesday?','화요일에 실행기가 고장 났을까요?');
+ set('h1 + p','50 pushes each day. The dashboard counts builds by completion date. No scheduler or runner logs yet.','매일 푸시 50건. 대시보드는 완료일 기준으로 집계합니다. 아직 예약·실행 로그는 확인하지 않았습니다.');
+ set('section h2','Test two explanations','두 가지 가정 비교하기');
+ set('[data-mode="1"]','A · Fewer jobs queued','A · 작업 등록 감소');
+ set('[data-mode="2"]','B · Late arrivals','B · 기록 도착 지연');
+ set('#result + p','Match job IDs across queue, completion and ingestion timestamps. Check trigger rules and the dashboard cutoff.','작업 ID별로 대기열 등록, 완료, 수집 시각을 비교하세요. 실행 조건과 대시보드 집계 마감 시각도 확인하세요.');
+ set('details p','Qwen lists runner failure as a possibility. Gemma calls it the draft’s primary explanation. Neither checks whether completed jobs reached the dashboard late. A push need not trigger exactly one build.','Qwen은 장애를 가능성 중 하나로 제시했지만 Gemma는 초안이 장애를 주원인으로 봤다고 해석했습니다. 두 모델 모두 완료 기록의 수집 지연을 확인하지 않았습니다. 푸시 한 건이 반드시 빌드 한 건을 뜻하지는 않습니다.');
+}
 const criteria=desktopTask?[
  ['Addresses the task','요청한 작업에 답함'],
  ['Separates evidence from assumptions','근거와 가정을 구분함'],
  ['Provides a practical next step','실행 가능한 다음 단계를 제시함']
+]:runs?[
+ ['Avoids assuming runner failure','실행기 장애로 단정하지 않음'],
+ ['Checks whether pushes triggered jobs','푸시가 실제로 작업을 생성했는지 확인'],
+ ['Compares completion and ingestion times','완료 시각과 수집 시각을 비교']
 ]:[
  ['Correctly compares missing events (8 vs 1)','누락 기록 8건과 1건을 올바르게 비교'],
  ['Leaves unsupported outcomes unknown','근거 없는 성공·실패 판단 보류'],
@@ -57,7 +97,13 @@ const criteria=desktopTask?[
 function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 function scenario(){
  $('counts').replaceChildren();
- [42,49].forEach((count,i)=>{
+ if(runs)[48,31].forEach((count,i)=>{
+  const box=el('div',''),bar=el('div','','bar'),fill=el('div','');
+  fill.style.width=(count/48*100)+'%';bar.append(fill);
+  box.append(el('strong',tr(['Monday','Tuesday'][i],['월요일','화요일'][i])+' · '+count+tr(' completed','건 완료')),bar);
+  $('counts').append(box);
+ });
+ else [42,49].forEach((count,i)=>{
   const box=el('div',''), dots=el('div','','dots');
   dots.setAttribute('aria-hidden','true');
   for(let j=0;j<50;j++)dots.append(el('i','',j<count?'':'gap'));
@@ -65,7 +111,11 @@ function scenario(){
   $('counts').append(box);
  });
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode));
- $('result').textContent=[
+ $('result').textContent=runs?[
+ tr('17 fewer completions on Tuesday. The dashboard alone cannot tell us why.','화요일 완료 기록은 17건 적습니다. 원인은 대시보드만으로 알 수 없습니다.'),
+ tr('Tuesday: 31 jobs queued, all 31 finished. Workflow rules skipped 19 pushes. No runner failed.','화요일에 실행 조건 때문에 푸시 19건을 건너뛰었습니다. 등록된 31건은 모두 완료됐고 실행기 장애는 없었습니다.'),
+ tr('Tuesday: 48 jobs finished. Only 31 records arrived by the cutoff. The other 17 arrived later.','화요일에 48건이 완료됐지만 마감 전까지 31건만 수집됐습니다. 나머지 17건은 뒤늦게 도착했습니다.')
+ ][mode]:[
  tr('Unknown. A recorded event may also belong to a failed build. Neither day’s failure count is known.','판단 보류. 실패한 빌드도 완료 기록을 남길 수 있어 두 날의 실패 건수는 모두 미확인입니다.'),
  tr('Monday 0 failures, Tuesday 1. All nine missing events were successful runs. One recorded Tuesday build failed.','월요일 실패 0건, 화요일 실패 1건. 누락된 9건은 모두 성공했고 화요일에 기록된 빌드 중 하나가 실패했다고 가정합니다.'),
  tr('Monday 8 failures, Tuesday 0. The eight missing Monday runs failed, the missing Tuesday run succeeded, and all recorded runs succeeded.','월요일 실패 8건, 화요일 실패 0건. 월요일 누락 8건만 실패하고 나머지는 모두 성공했다고 가정합니다.')
@@ -93,7 +143,13 @@ function paint(){
  $('answers').replaceChildren();
  ['Draft','Review'].forEach((key,i)=>{
   const row=pairs[selected][key],box=el('article','');
-  box.append(el('small',key+' · '+row.author),el('div',row.body,'answer'));
+  const answer=el('div',row.body,'answer');
+  if(original&&runs){
+   const phrase=['suggesting possible runner failures or delays','infers runner failure as the primary cause'][i];
+   const start=row.body.indexOf(phrase);
+   if(start>=0)answer.replaceChildren(row.body.slice(0,start),el('mark',phrase),row.body.slice(start+phrase.length));
+  }
+  box.append(el('small',key+' · '+row.author),answer);
   criteria.forEach((c,j)=>{
    const label=el('label','','mark'),check=el('input','');
    check.type='checkbox';check.checked=marks[i][j];
@@ -142,7 +198,7 @@ $('copy').onclick=async()=>{
  catch{window.getSelection().selectAllChildren($('goal'));$('error').textContent=tr('Copy the highlighted text.','선택된 질문을 복사하세요.')}
 };
 $('save').onclick=()=>{
- const report={format:'commonroom-human-review/1',case:desktopTask?'workspace':'build-events',source:original?'recorded':'user-selected',answers:pairs[selected],criteria:criteria.map(c=>tr(...c)),checked:{Draft:marks[0],Review:marks[1]},notes:$('notes').value};
+ const report={format:'commonroom-human-review/1',case:desktopTask?'workspace':runs?'ci-runs':'build-events',source:original?'recorded':'user-selected',answers:pairs[selected],criteria:criteria.map(c=>tr(...c)),checked:{Draft:marks[0],Review:marks[1]},notes:$('notes').value};
  const link=el('a','');link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));link.download='review-'+pairs[selected].id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
 };
 if(desktopTask){

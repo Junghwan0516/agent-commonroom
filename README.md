@@ -18,11 +18,11 @@ Go to **Artifacts → Open in Review Lab** to compare both answers and save your
 
 Unsigned preview. If blocked, keep security protections on and [run from source](#run-locally).
 
-[![Qwen suggests assuming success when exit codes are missing. Gemma points out that even a recorded build can fail.](docs/review.svg)](https://junghwan0516.github.io/agent-commonroom/review.html)
+[![Ten seconds in Review Lab comparing two explanations for fewer builds, then the Qwen draft and Gemma review](docs/review-lab.gif)](https://junghwan0516.github.io/agent-commonroom/review.html?case=ci-runs)
 
-The cards summarize [a real Qwen and Gemma run](validation/build-events.json). Switch between two sets of logs in **Review Lab** to see which claims hold up. No sign-up or live AI calls.
+**How did a possibility become the primary cause?** Compare the highlighted phrases in the [recorded answers](validation/ci-runs.json).
 
-[Another challenge · Why did the dashboard show fewer completed builds?](examples/review-cases/ci-runs.md) · [@Raahym](https://github.com/Junghwan0516/agent-commonroom/pull/3)
+[Try this case](https://junghwan0516.github.io/agent-commonroom/review.html?case=ci-runs) · [@Raahym](https://github.com/Junghwan0516/agent-commonroom/pull/3) · [First case · Missing events](https://junghwan0516.github.io/agent-commonroom/review.html)
 
 Local mode needs no API key. With [your own GPT or Gemini keys](docs/install.md#optional-api-accounts), providers receive the task and the reviewer receives the draft. Up to two calls may be billed per run.
 

@@ -18,11 +18,11 @@
 
 서명되지 않은 미리보기 버전입니다. 실행이 차단되면 보안 설정을 유지하고 [소스에서 실행하세요.](#소스에서-실행하기)
 
-[![Qwen은 종료 코드가 없으면 성공으로 간주하자고 했고, Gemma는 완료 기록이 있어도 실패할 수 있다고 지적했습니다.](docs/review.ko.svg)](https://junghwan0516.github.io/agent-commonroom/review.html)
+[![화요일 완료 건수가 줄어든 두 가지 가정을 비교하고 Qwen과 Gemma의 답변에서 달라진 표현을 확인하는 10초 화면](docs/review-lab.ko.gif)](https://junghwan0516.github.io/agent-commonroom/review.html?case=ci-runs)
 
-위 사례는 [실제 모델 답변](validation/build-events.json)을 요약한 내용입니다. **Review Lab**에서 두 가지 로그를 번갈아 보며 어떤 주장에 근거가 있는지 판단해 보세요. 가입이나 실시간 AI 호출 없이 체험할 수 있어요.
+**가능성이 어떻게 주원인으로 바뀌었을까요?** [실제 답변](validation/ci-runs.json)에서 강조된 문장을 비교하세요.
 
-[다른 연습 문제 · 화요일 대시보드의 완료 건수가 줄어든 이유는?](examples/review-cases/ci-runs.md) · [@Raahym](https://github.com/Junghwan0516/agent-commonroom/pull/3)
+[새 사례 체험하기](https://junghwan0516.github.io/agent-commonroom/review.html?case=ci-runs) · [@Raahym](https://github.com/Junghwan0516/agent-commonroom/pull/3) · [이전 사례 · 누락된 완료 기록](https://junghwan0516.github.io/agent-commonroom/review.html)
 
 로컬 실행에는 API 키가 필요 없습니다. [개인 GPT·Gemini 키](docs/install.md#optional-api-accounts)를 쓰면 선택한 서비스에 작업이 전달되고 검토 서비스에는 초안도 전송됩니다. 실행당 최대 두 번 과금될 수 있습니다.
 

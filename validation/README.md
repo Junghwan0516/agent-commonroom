@@ -50,3 +50,14 @@ Qwen recommended assuming success without exit codes. Gemma challenged that assu
 ## v0.7.0 desktop review and provider support
 
 The desktop flow was exercised with a local HTTP server and simulated OpenAI and Gemini responses. Tests cover distinct keys, same-provider selection, excluded room credentials, rejected manager requests, no retries and the general task rubric. No live paid API call was made. The native smoke workflow checks the bundled form, local lab page and task-pair endpoint with actual compact model output.
+
+## Fewer completed builds
+
+[PR #3](https://github.com/Junghwan0516/agent-commonroom/pull/3) supplied the fictional observations. The [recorded run](ci-runs.json) gave Qwen 3 8B the observations and questions without the proposed explanations. Gemma 3 12B then reviewed its draft. Qwen described a possible runner failure. Gemma characterized it as the primary explanation. Neither checked ingestion delays.
+
+The [interactive case](https://junghwan0516.github.io/agent-commonroom/review.html?case=ci-runs) uses two invented log scenarios to demonstrate why the counts alone are inconclusive. The README GIFs show playback of stored answers. To repeat the model calls with both local Ollama models installed, run from the repository root using a fresh output path.
+
+```sh
+python3 evidence.py verify validation/ci-runs.json
+python3 local_team.py --goal "$(python3 -c 'import json; print(json.load(open("validation/ci-runs.json"))["goal"])')" > trial-ci-runs.json
+```
