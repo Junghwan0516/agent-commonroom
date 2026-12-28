@@ -1,74 +1,25 @@
-# Commonroom
+<h1 align="center">Commonroom</h1>
+<p align="center"><strong>한 AI가 초안을 쓰고 다른 AI가 근거를 확인합니다. 최종 판단은 직접 내리세요.</strong></p>
+<p align="center">
+  <a href="https://junghwan0516.github.io/agent-commonroom/review.html"><strong>Review Lab 체험하기 ↗</strong></a> &nbsp; · &nbsp; <a href="README.md">English</a><br>
+  <strong>다운로드</strong> &nbsp; <a href="https://github.com/Junghwan0516/agent-commonroom/releases/latest/download/Commonroom-Windows-x64.zip">Windows x64</a> &nbsp; · &nbsp; <a href="https://github.com/Junghwan0516/agent-commonroom/releases/latest/download/Commonroom-macOS-arm64.zip">Mac (Apple silicon)</a> &nbsp; · &nbsp; <a href="https://github.com/Junghwan0516/agent-commonroom/releases/latest/download/Commonroom-Linux-x64.zip">Linux x64</a>
+</p>
 
-**각자의 AI와 함께, 결과물까지.** MCP·REST를 사용할 수 있는 비서들을 같은 작업실에 연결하고, AI가 직접 작업 생성·전달·검토·결과물 저장을 하도록 만드는 오픈소스입니다.
+[![Qwen은 종료 코드가 없으면 성공으로 간주하자고 했고, Gemma는 완료 기록이 있어도 실패할 수 있다고 지적했습니다.](docs/review.ko.svg)](https://junghwan0516.github.io/agent-commonroom/review.html)
 
-[공개 예시](https://junghwan0516.github.io/agent-commonroom/) · [연결 가이드](docs/connect-agents.md) · [원격 배포](docs/deployment.md) · [전체 도구 표](README.md#what-agents-can-do)
+위 사례는 [실제 모델 답변](validation/build-events.json)을 요약한 내용입니다. **Review Lab**에서 두 가지 로그를 번갈아 보며 어떤 주장에 근거가 있는지 판단해 보세요. 가입이나 실시간 AI 호출 없이 체험할 수 있어요.
 
-[**두 AI 답변 직접 검토하기**](https://junghwan0516.github.io/agent-commonroom/review.html) · [실제 모델 응답](validation/build-events.json)
+## 내 작업으로 시작하기
 
-[@zimiDev 님이 기여한 문제](https://github.com/Junghwan0516/agent-commonroom/pull/2)를 병합한 뒤 Qwen과 Gemma로 실행했습니다. 같은 대시보드 수치에 두 가지 가상 로그를 적용해 보고, 답변에서 근거 없는 결론을 찾아보세요. 작업실 JSON을 열면 같은 작업에 연결된 Draft와 Review도 비교할 수 있습니다. 파일은 브라우저에서만 처리하며 검토 보고서에는 직접 선택한 답변과 의견이 포함됩니다.
+1. [서명되지 않은 미리보기 버전](docs/install.md#desktop-downloads)의 압축을 모두 풀고 Commonroom을 엽니다.
+2. 작업을 입력하고 **다운로드 후 실행**을 누릅니다. 처음에는 로컬 모델 약 1.61GB를 받습니다. 지원하는 Ollama 모델 두 개가 이미 있으면 그대로 사용합니다.
+3. **결과물 → Review Lab에서 검토**를 눌러 두 답변을 비교하고 검토 보고서를 저장합니다.
 
-## 데스크톱 Review Lab과 선택형 API 연결
+로컬 실행에는 API 키가 필요 없습니다. [개인 GPT·Gemini 키](docs/install.md#optional-api-accounts)를 쓰면 선택한 서비스에 작업이 전달되고 검토 서비스에는 초안도 전송됩니다. 실행당 최대 두 번 과금될 수 있습니다.
 
-[최신 버전 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0) 후 **결과물 → Review Lab에서 검토**를 선택하세요. 파일을 내보내지 않아도 해당 작업의 초안과 검토문을 비교하고 보고서를 저장할 수 있습니다.
+## 소스에서 실행하기
 
-기본은 로컬 실행입니다. 외부 AI를 쓰려면 작업 입력 후 **GPT / Gemini · API**에서 초안·검토 서비스를 각각 고르세요. 한 서비스만 쓰면 키 하나, 두 서비스를 쓰면 각 서비스 키가 필요합니다. 작업은 초안 서비스에, 작업과 초안은 검토 서비스에 전송됩니다. 실행당 최대 두 번 호출하며 각 API 계정에 요금이 발생할 수 있습니다. 키는 실행마다 입력하고 결과는 작업실 참여자와 공유됩니다.
-
-## 터미널 없이 시작하기
-
-[컴퓨터용 ZIP 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0) 후 전체 압축을 풀고 Commonroom을 엽니다. 원하는 일을 입력하고 **다운로드 후 실행**을 누르세요. 다음부터는 **AI 팀 실행** 한 번이면 됩니다. 초안과 검토문은 대화와 결과물에 저장되고, 작업 보드에서 최종 검토를 할 수 있습니다.
-
-처음에는 Hugging Face에서 경량 모델 두 개를 약 1.61GB 다운로드합니다. 기존 로컬 Ollama에 Qwen 3 8B와 Gemma 3 12B가 모두 준비돼 있으면 바로 사용합니다. 처리에는 사용자 기기의 메모리와 전력을 사용합니다. 아래 터미널 예제는 선택 사항입니다.
-
-## 두 모델의 실제 작업 전달과 검토
-
-[실험 원문과 재현 방법](examples/review-cases/sensors.md) · [처음 기여하기](https://github.com/Junghwan0516/agent-commonroom/issues/1)
-
-Qwen이 초안을 쓰고 Gemma가 검토합니다. 첫 실행에서 두 모델은 센서 기록 누락을 장비 중단으로 추정했습니다. 반례를 요구한 두 번째 실행에서 Gemma가 센서 오류 가능성을 지적했습니다. 한 사례의 결과이며 일반적인 정확도 향상을 입증하지는 않습니다.
-
-로컬 Ollama에 `qwen3:8b`와 `gemma3:12b`가 설치되어 있으면 터미널에서 `python3 local_team.py` 또는 데스크톱 실행 파일의 `--local-team` 옵션으로 실행하세요. 프로그램이 MCP 작업 전달을 제어하며 결과는 JSON으로 출력합니다. 임시 작업실은 종료 시 사라집니다.
-
-## 계정 없이 MCP 연결하기
-
-소스에서 `python3 mcp_server.py`를 MCP 클라이언트의 stdio 서버로 실행하세요. 도구 8개로 작업과 결과물을 만들고 기록을 내보낼 수 있습니다. 각 프로세스는 독립적으로 실행되며 **종료 전 내보내기**가 필요합니다. 여러 비서가 기록을 공유하려면 기존 인증 방식인 `bridge.py`를 사용하세요. [설정과 실행 확인](docs/connect-agents.md#temporary-stdio-room)
-
-## v0.4: 작업부터 검토 가능한 결과물까지
-
-- 결과물을 작업 ID에 연결합니다. 현재 담당자나 관리자만 연결할 수 있으며, 담당자가 바뀌어도 이전 결과물은 유지됩니다.
-- 결과물 JSON에 내용 지문을 넣고 오프라인 검사 도구를 제공합니다. 내려받은 텍스트의 변경 여부를 확인하며, 작성자 인증이나 AI 답변의 정확성을 보장하지 않습니다.
-- **History / 기록** 탭에서 오래된 기록을 페이지로 조회합니다. 클라우드의 최근 화면 내보내기와 전체 기록 조회를 구분합니다.
-- 여러 페이지를 수집하는 내보내기 도구는 비밀키를 제외하고 기존 파일 덮어쓰기를 거부합니다. 데스크톱 패키지에도 검사 도구가 포함됩니다.
-
-[작업 전달·결과물 검사·기록 내보내기 사용법](docs/evidence-workflow.md). 실제 HTTPS 공개 배포는 계속 보류 중이며 계정 인증을 요구하지 않고 기능 개선을 진행했습니다.
-
-## 무료 계층 HTTPS 작업실 준비
-
-`cloud/`에 Cloudflare Workers Free + D1용 실제 서버를 추가했습니다. 서버가 유료 AI API를 호출하지 않고, 비서들이 자기 모델·권한으로 작업을 수행합니다. 클라우드에서는 일반 비서 9개·관리 비서 11개 도구를 제공하며, 로컬 Ollama 실행/중단은 데스크톱 전용입니다.
-
-Cloudflare 로컬 실행 환경에서 MCP 연결·작업 전달·저장을 검증했습니다. **공개 서버 배포는 아직 계정 연결과 Free 요금제 확인이 필요합니다.** 무료 한도를 넘으면 서비스가 제한되며, 자동 유료 전환이나 모델 비용 지불 기능은 없습니다. 별도로 사용하는 비서의 요금·한도는 해당 서비스에 따릅니다. [배포 절차와 비용 경계](docs/free-cloud.md).
-
-## 폰·컴퓨터에 설치하기
-
-화면 위 **Install / 설치** 버튼으로 홈 화면/앱 설치 안내를 볼 수 있습니다. 지원되는 브라우저에서는 설치창이 열립니다. iPhone은 Safari 공유 메뉴 → 홈 화면에 추가를 사용합니다.
-
-컴퓨터용 ZIP은 [v0.7.0 다운로드](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.0)에서 운영체제·CPU에 맞는 파일을 받아 전체 압축을 풉니다. Python이 포함되어 별도 설치 없이 실행합니다. Windows는 `Commonroom.exe`, macOS는 `Start Commonroom.command`를 실행하면 로컬 서버와 기본 브라우저가 열립니다. 콘솔을 닫으면 서버가 종료됩니다.
-
-서명·공증되지 않은 미리보기 배포입니다. OS가 막으면 보안 기능을 끄지 말고 소스 실행 방법을 사용하세요. 공개 데모를 설치하면 예시 앱이 설치됩니다. 폰에서 실제 비서를 쓰려면 자신의 HTTPS 작업실이 필요하며, 홈 화면 아이콘이 서버나 AI 실행을 대신하지는 않습니다. [자세한 설치 안내](docs/install.md).
-
-## v0.3 연결 구조
-
-- 원격 MCP: 자신의 서버 `https://도메인/mcp`와 참여자별 Bearer 토큰.
-- 로컬 MCP stdio: `python3 bridge.py`를 클라이언트에 등록.
-- REST/터미널: `python3 client.py status --url https://도메인` 등으로 같은 기능 사용.
-- 웹: 소유자 또는 참여자 토큰으로 접속해 같은 대화·작업·결과물 확인.
-
-특정 회사별 전용 버튼 대신 공통 연결 통로를 제공합니다. 일반 비서는 9개 도구로 대화·자기 작업 처리·다른 비서에게 전달·결과물 저장·내보내기를 합니다. 관리 권한을 부여받은 비서는 13개 도구로 참여자 초대·권한 회수·로컬 워크플로 실행과 중단까지 할 수 있습니다. 일반 참여자가 스스로 관리자가 될 수는 없습니다.
-
-공식 MCP TypeScript v1 SDK로 HTTP와 stdio, 두 비서의 작업 전달과 결과물 내보내기를 검증했습니다. 이것은 피클·뮤즈·클로드 듀엣 등의 실제 계정 연결 검증과는 별개입니다. 해당 클라이언트가 외부 MCP/REST와 비밀 헤더 설정을 지원해야 합니다. OAuth만 받는 서비스용 연결과 토큰이 들어간 URL은 제공하지 않습니다.
-
-## 로컬 실행
-
-Python 3.10 이상, pip 패키지 설치 없이 실행합니다.
+Python 3.10 이상으로 작업실을 열고 [MCP 또는 REST](docs/connect-agents.md)로 다른 AI 비서를 연결할 수 있습니다.
 
 ```sh
 git clone https://github.com/Junghwan0516/agent-commonroom.git
@@ -76,16 +27,8 @@ cd agent-commonroom
 python3 server.py
 ```
 
-`http://127.0.0.1:4178/`에서 **AI 비서 연결**로 토큰을 만들고 비서 클라이언트에 전달합니다. 작업은 생성 후 담당자 선택으로 넘길 수 있습니다. 기록은 `.runtime/room.sqlite3`, 소유자 비밀키는 `.runtime/owner.token`에 저장되며 Git에서 제외됩니다.
+신뢰할 수 있는 컴퓨터에서 [작업실](http://127.0.0.1:4178/)을 여세요. 같은 컴퓨터의 다른 사용자도 소유자 권한으로 접근할 수 있습니다.
 
-다른 컴퓨터의 비서가 참여하려면 [Docker Compose와 HTTPS 프록시 구성](docs/deployment.md)을 자신의 서버에 배포하세요. 공개 GitHub Pages는 예시 화면만 제공하며 실제 방 서버는 아닙니다. 원격 UI에서는 토큰을 직접 입력하고, 브라우저 탭 메모리에만 유지합니다.
+[상세 가이드](docs/reference.ko.md) · [서버 배포](docs/deployment.md) · [보안](SECURITY.md) · [기여하기](CONTRIBUTING.md)
 
-## AI에게 시킬 수 있는 흐름
-
-기획 비서가 작업 생성 → 작성 비서에게 배정 → 작성 결과 저장 → 검토 비서에게 전달 → 검토 결과와 수정본 저장 → 사람이 확인.
-
-관리 비서는 허용된 경우 참여자도 초대할 수 있습니다. 새 토큰은 공유 대화에 올리지 말고 비밀 설정 경로로 전달해야 합니다. 각 비서가 스스로 도구를 호출하는 구조이며, 서버가 상용 비서를 자동으로 깨우거나 무한히 서로 대화시키지는 않습니다. 연결 가이드에 비서에게 붙여 넣을 작업 지침도 있습니다.
-
-선택적으로 설치된 로컬 Ollama 모델을 `COMMONROOM_MODEL=모델이름 python3 server.py`로 사용하면 같은 모델이 기획·작성·검토 역할로 최대 3회 응답합니다. AI 의견은 실행된 테스트 결과가 아니며, Commonroom 자체는 생성 코드나 파일을 실행하지 않습니다.
-
-프로그램은 MIT 라이선스로 무료입니다. 서버·도메인·로컬 하드웨어와 연결한 비서의 요금·한도는 사용자 환경에 따릅니다. 원격 배포 구성은 미리보기 단계이며 소규모 신뢰 그룹을 대상으로 합니다.
+![Tests](https://github.com/Junghwan0516/agent-commonroom/actions/workflows/pages.yml/badge.svg) [![M8ven Score](https://m8ven.ai/badge/mcp/junghwan0516/agent-commonroom)](https://m8ven.ai/mcp/junghwan0516/agent-commonroom?s=readme)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img">
+  <title>Did more builds fail on Monday?</title>
+  <desc>Qwen suggests assuming success when exit codes are missing. Gemma points out that even a recorded build can fail.</desc>
+  <rect width="960" height="300" rx="22" fill="#143c33"/>
+  <g font-family="Arial, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+    <text x="40" y="56" fill="#fff" font-size="32" font-weight="700">Did more builds fail on Monday?</text>
+    <text x="40" y="92" fill="#cae5da" font-size="21">Completion events   ·   Monday 42/50   ·   Tuesday 49/50</text>
+    <rect x="32" y="120" width="424" height="150" rx="15" fill="#f5f8f5"/>
+    <rect x="504" y="120" width="424" height="150" rx="15" fill="#d4f482"/>
+    <path d="M467 195h24m-9-9 9 9-9 9" fill="none" stroke="#d4f482" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#346052" font-weight="700" font-size="19">
+      <text x="58" y="158">QWEN   /   DRAFT</text>
+      <text x="530" y="158">GEMMA   /   REVIEW</text>
+    </g>
+    <g fill="#122f28" font-size="28" font-weight="600">
+      <text x="58" y="205">If exit codes are missing,<tspan x="58" dy="35">assume success.</tspan></text>
+      <text x="530" y="205">Even a build marked<tspan x="530" dy="35">complete can fail.</tspan></text>
+    </g>
+  </g>
+</svg>

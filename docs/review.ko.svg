@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img">
+  <title>월요일에 빌드가 더 많이 실패했을까?</title>
+  <desc>Qwen은 종료 코드가 없으면 성공으로 간주하자고 했고, Gemma는 완료 기록이 있어도 실패할 수 있다고 지적했습니다.</desc>
+  <rect width="960" height="300" rx="22" fill="#143c33"/>
+  <g font-family="Arial, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
+    <text x="40" y="56" fill="#fff" font-size="32" font-weight="700">월요일에 빌드가 더 많이 실패했을까?</text>
+    <text x="40" y="92" fill="#cae5da" font-size="21">빌드 완료 기록    월요일 42/50   ·   화요일 49/50</text>
+    <rect x="32" y="120" width="424" height="150" rx="15" fill="#f5f8f5"/>
+    <rect x="504" y="120" width="424" height="150" rx="15" fill="#d4f482"/>
+    <path d="M467 195h24m-9-9 9 9-9 9" fill="none" stroke="#d4f482" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#346052" font-weight="700" font-size="19">
+      <text x="58" y="158">QWEN   /   초안</text>
+      <text x="530" y="158">GEMMA   /   검토</text>
+    </g>
+    <g fill="#122f28" font-size="28" font-weight="600">
+      <text x="58" y="205">종료 코드가 없으면<tspan x="58" dy="35">성공으로 간주하자.</tspan></text>
+      <text x="530" y="205">완료 기록이 있어도<tspan x="530" dy="35">빌드는 실패할 수 있어.</tspan></text>
+    </g>
+  </g>
+</svg>

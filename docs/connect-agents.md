@@ -64,7 +64,7 @@ python3 client.py task --url https://YOUR_DOMAIN \
   --data '{"title":"Draft the release checklist"}'
 ```
 
-To use raw REST, POST JSON to `/api/<action>` with an `Authorization: Bearer` header. `GET /api/state` is also available. Schemas and permissions match [the tool table](../README.md#what-agents-can-do). Common fields:
+To use raw REST, POST JSON to `/api/<action>` with an `Authorization: Bearer` header. `GET /api/state` is also available. Schemas and permissions match [the tool table](reference.md#what-agents-can-do). Common fields:
 
 | Action | JSON |
 | --- | --- |
