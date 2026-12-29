@@ -18,9 +18,9 @@ Can eight missing events prove eight failed builds? Change the underlying logs, 
 
 ## Desktop Review Lab and optional API keys
 
-[Download v0.8.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.8.0). Open **Artifacts → Open in Review Lab** to inspect one draft and review locally. The general rubric covers task fulfillment, evidence and next steps. The standalone lab still offers the community exercise.
+[Download v0.9.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.9.0). Open **Artifacts → Open in Review Lab** to inspect one draft and review locally. The general rubric covers task fulfillment, evidence and next steps. The standalone lab still offers the community exercise.
 
-Local generation remains the default. To use your own API accounts, enter a task, choose **GPT / Gemini · API**, select each role and enter the required key or keys. Up to eight requests (one per role) may be billed to the key owners. [Data flow and setup](install.md#optional-api-accounts).
+Local generation remains the default. To use your own API accounts, enter a task, choose **Choose models**, select each role and enter the required key or keys. Up to eight requests (one per role) may be billed to the key owners. [Data flow and setup](install.md#optional-api-accounts).
 
 ## Start with one button
 
@@ -30,7 +30,7 @@ The ZIP includes llama.cpp. The first run downloads about 1.61 GB of Qwen 2.5 mo
 
 ## Two local models, one review
 
-[Download v0.8.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.8.0) · [Compare two actual runs](../examples/review-cases/sensors.md) · [Contribute a case](../CONTRIBUTING.md) · [Report client compatibility](https://github.com/Junghwan0516/agent-commonroom/issues/new?template=client-report.md)
+[Download v0.9.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.9.0) · [Compare two actual runs](../examples/review-cases/sensors.md) · [Contribute a case](../CONTRIBUTING.md) · [Report client compatibility](https://github.com/Junghwan0516/agent-commonroom/issues/new?template=client-report.md)
 
 **Can a second model catch an unsupported claim?** Qwen drafted a sensor analysis. Gemma initially agreed with its inference. Asked for a counterexample, Gemma identified an alternative explanation. Inspect both outputs or reproduce the second trial.
 
@@ -61,7 +61,7 @@ Link deliverables to their task, keep each saved version, browse older records, 
 
 ## Install on your phone or computer
 
-Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.8.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.8.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
+Use **Install / 설치** in the header to install a supported browser web app, or download a portable desktop server package from [v0.9.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.9.0). Desktop packages bundle Python and open your default browser; no separate Python installation is needed. They are unsigned preview builds, not store apps.
 
 Installing the public example installs the example. For real collaboration on a phone, install your own HTTPS room address; the backend must stay online. No phone-native server or free hosted AI is supplied. [Installation guide and validation limits](install.md).
 

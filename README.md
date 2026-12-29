@@ -14,7 +14,7 @@
 
 **③ When your browser opens**, enter a task and click **Download & run**. Keep the launcher window open. The first run downloads about 1.61 GB unless both supported Ollama models are installed.
 
-Use **＋ Add AI** to insert up to six specialists between the writer and reviewer. Choose either model for each role.
+Use **＋ Add AI** to insert up to six specialists between the writer and reviewer. Open **Choose models** to mix GPT, Gemini, Claude and local Ollama. Set each model and key separately.
 
 Go to **Artifacts → Open in Review Lab** to compare both answers and save your review.
 
@@ -26,7 +26,7 @@ Unsigned preview. If blocked, keep security protections on and [run from source]
 
 [Try this case](https://junghwan0516.github.io/agent-commonroom/review.html?case=ci-runs) · [@Raahym](https://github.com/Junghwan0516/agent-commonroom/pull/3) · [First case · Missing events](https://junghwan0516.github.io/agent-commonroom/review.html)
 
-Local mode needs no API key. With [your own GPT or Gemini keys](docs/install.md#optional-api-accounts), providers receive the task and the reviewer receives the draft. Each additional AI receives the task, draft and previous notes. Each role can incur one API charge.
+Local mode needs no API key. With [your own API keys](docs/install.md#optional-api-accounts), providers receive the task and the reviewer receives the draft. Each additional AI receives the task, draft and previous notes. Each role can incur one API charge.
 
 ## Run locally
 

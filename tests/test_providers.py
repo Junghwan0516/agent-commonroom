@@ -117,3 +117,53 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(state['run']['status'],'failed')
         self.assertNotIn(SETTINGS['openai_key'],json.dumps(state))
         self.assertFalse(state['artifacts'])
+
+    def test_mixed_team_routes_and_key_isolation(self):
+        members=[
+            dict(provider='openai',model='gpt-4.1-mini',key='test-openai-first'),
+            dict(provider='claude',model='claude-sonnet-4-6',key='test-claude-second'),
+            dict(provider='ollama',model='example:8b'),
+            dict(provider='gemini',model='gemini-2.5-flash',key='test-gemini-third'),
+            dict(provider='openai',model='gpt-4.1-mini',key='test-openai-last')]
+        data=dict(mode='api',members=members,goal='test',confirm_api=True,confirmed_calls=4,
+                  specialists=[dict(role=r,slot='review') for r in ('Critic','Editor','Analyst')])
+        def fake(host,path,headers,payload):
+            if host=='api.anthropic.com':
+                self.assertEqual(path,'/v1/messages')
+                return dict(stop_reason='end_turn',content=[dict(type='text',text='critique')])
+            if host=='api.openai.com':
+                return dict(status='completed',output=[dict(type='message',content=[dict(type='output_text',text='ok')])])
+            return dict(candidates=[dict(finishReason='STOP',content=dict(parts=[dict(text='notes')]))])
+        def local(path,payload=None):
+            if path=='tags':
+                return dict(models=[dict(name='example:8b',size=100),dict(name='remote',size=10,remote_host='cloud')])
+            self.assertIn('critique',payload['messages'][0]['content'])
+            return dict(done=True,message=dict(content='edited'))
+        with patch('provider_team.ollama',side_effect=local),patch('provider_team.post',side_effect=fake) as send:
+            self.assertEqual(self.api('/api/local-models',{})['models'],['example:8b'])
+            for bad in [dict(data,confirmed_calls=3),dict(data,goal=members[1]['key']),
+                        dict(data,members=members[:-1]),dict(data,members=members[:2]+[dict(provider='ollama',model='remote')]+members[3:])]:
+                with self.assertRaises(HTTPError):
+                    self.api('/api/team-start',bad)
+            send.assert_not_called()
+            self.api('/api/team-start',data)
+            state=self.wait()
+            self.assertEqual(state['run']['status'],'complete')
+            self.assertEqual(len(state['artifacts']),5)
+            self.assertEqual(send.call_count,4)
+            for call,member in zip(send.call_args_list,[m for m in members if 'key' in m]):
+                self.assertIn(member['key'],str(call.args[2]))
+                self.assertNotIn(member['key'],json.dumps(state))
+                self.assertNotIn(member['key'],str(send.call_args_list[0].args[3]))
+                for other in members:
+                    if other is not member and 'key' in other:
+                        self.assertNotIn(other['key'],str(call))
+            self.assertIn('edited',str(send.call_args_list[2].args[3]))
+
+    def test_claude_rejects_partial_or_secret_output(self):
+        member=dict(provider='claude',model='claude-sonnet-4-6',key='test-claude-secret')
+        engine=ProviderTeam(dict(members=[member,member],confirm_api=True,confirmed_calls=2))
+        for stop,body in [('max_tokens','partial'),('end_turn',member['key'])]:
+            with patch('provider_team.post',return_value=dict(stop_reason=stop,content=[dict(type='text',text=body)])):
+                with self.assertRaises(ProviderError):
+                    engine.generate(engine.models[0],'test')

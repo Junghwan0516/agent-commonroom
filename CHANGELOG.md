@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Configure a separate provider, model and personal key per desktop role, including two roles on the same provider.
+- Mix OpenAI GPT, Google Gemini, Anthropic Claude and installed local Ollama chat models.
+- Preview the external call count and clear credentials when changing providers or closing the dialog.
+
 ## 0.8.0
 
 - Add, reorder and remove up to six specialists between draft and review on desktop. Each uses the draft or review model.

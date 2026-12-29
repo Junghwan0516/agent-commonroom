@@ -1,6 +1,6 @@
 /* Cache only the public example shell. Connected rooms never register this worker. */
 'use strict';
-const CACHE='commonroom-example-v080';
+const CACHE='commonroom-example-v090';
 const ROOT=new URL('./',self.location.href);
 const ASSETS=['./','./app.js','./style.css','./install.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));

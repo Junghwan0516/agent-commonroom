@@ -18,7 +18,7 @@ Your phone cannot run the bundled Python server or a desktop Ollama instance jus
 
 ## Desktop downloads
 
-Download the matching portable ZIP from [v0.8.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.8.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
+Download the matching portable ZIP from [v0.9.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.9.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
 
 | Platform | Start |
 | --- | --- |
@@ -54,12 +54,17 @@ The desktop runtime uses [llama.cpp b13729](https://github.com/ggml-org/llama.cp
 
 ## Optional API accounts
 
-The desktop app defaults to local generation. Type a task first, then open **GPT / Gemini · API**. Choose a writer and reviewer. Both can use the same service and model with one key. For mixed roles, supply each provider's key. Use a model ID available to your API account. The packaged app includes the HTTPS certificate bundle. For source installations using external providers install `certifi` in the Python environment.
+The desktop app defaults to local generation. Type a task first, then open **Choose models**. Add specialists with **＋ Add AI** before opening the dialog. For every role, choose a service, enter its model ID and supply your own API key. Two roles on the same service can use different keys or models. Switching services clears that role’s key. Closing the dialog clears all keys. The separate **Run AI team** shortcut still uses the default local pair. Use a model ID available to your API account. The packaged app includes the HTTPS certificate bundle. For source installations using external providers install `certifi` in the Python environment.
 
 - [OpenAI API keys](https://platform.openai.com/api-keys) work with the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create). The adapter sends `store: false`.
 - [Google AI Studio keys](https://aistudio.google.com/apikey) work with [Gemini generateContent](https://ai.google.dev/api/generate-content).
 
-Click **Run API** only if you accept provider charges and data processing. Each run sends the task to the writer and the task plus the draft to the reviewer, with short instructions. Additional roles also receive the task, draft and up to 4,000 characters of the previous notes. Maximum eight requests (one per role), each capped at 2,048 output tokens. No automatic retry. Stop cannot undo an already submitted request or its cost. The app retains no keys for later runs. A 401 or 403 usually calls for checking credentials and permissions, a 404 for checking the model ID, and a 429 for checking limits. Provider access varies by account.
+- [Claude Messages](https://platform.claude.com/docs/en/api/messages/create) uses an Anthropic API key and a Claude model ID.
+- Ollama lists installed local models from 127.0.0.1:11434. Choose a chat model. No key is needed. Start Ollama and reopen the dialog to refresh the list.
+
+A local draft can be sent to a cloud reviewer. Each role sees the task, the original draft when available and up to 4,000 characters of the preceding specialist’s notes. Outputs are shared with room participants. Choose Ollama for every role to avoid external inference.
+
+Click **Run team** only if you accept provider charges and data processing. Maximum eight requests (one per role), each capped at 2,048 output tokens. No automatic retry. Stop cannot undo an already submitted request or its cost. The app retains no keys for later runs. A 401 or 403 usually calls for checking credentials and permissions, a 404 for checking the model ID, and a 429 for checking limits. Provider access varies by account.
 
 ## Review a saved pair
 

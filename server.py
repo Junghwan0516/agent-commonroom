@@ -272,7 +272,7 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
 
         def execute(self, action, data, identity):
             actor, admin = self.actor(identity), identity[2]
-            if action in ('team-info', 'team-start', 'review-pair'):
+            if action in ('team-info', 'team-start', 'review-pair', 'local-models'):
                 if public or api_only or desktop_dir is None or identity[0] != 'human':
                     raise ValueError('Local desktop owner only')
                 if action == 'review-pair':
@@ -284,11 +284,14 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
                         if len(rows)!=2 or len({row['title'] for row in rows})!=2:
                             raise ValueError('Choose one draft and one review')
                         return {'format':'commonroom/1','artifacts':[dict(row) for row in rows]}
+                if action == 'local-models':
+                    from provider_team import installed
+                    return {'models':installed()}
                 import quick_team
                 extra = quick_team.local_team.specialists(data.get('specialists', []))
                 if action == 'team-start' and data.get('mode') == 'api':
                     from provider_team import ProviderTeam
-                    if extra and data.get('confirmed_calls') != 2+len(extra):
+                    if 'members' not in data and extra and data.get('confirmed_calls') != 2+len(extra):
                         raise ValueError('Confirm the number of API calls')
                     return quick_team.launch(room, data.get('goal'), ProviderTeam(data), False, extra)
                 engine = quick_team.Engine(desktop_dir / 'models')

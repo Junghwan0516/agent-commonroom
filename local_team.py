@@ -63,7 +63,8 @@ def run(goal, *, engine=None, extra=(), progress=lambda stage: None):
         raise ValueError('Start local Ollama with qwen3:8b and gemma3:12b already installed.')
 
     steps = [('Draft',0), *extra, ('Review',1)]
-    labels = [models[slot] if role in ('Draft','Review') else
+    per_role = getattr(engine,'per_role',False) is True
+    labels = models if per_role else [models[slot] if role in ('Draft','Review') else
               f'{i}. {role} · {models[slot].split(" (")[0]}'[:60]
               for i,(role,slot) in enumerate(steps)]
     room = Room(':memory:')
@@ -80,7 +81,7 @@ def run(goal, *, engine=None, extra=(), progress=lambda stage: None):
                     data['id'] = secrets.token_hex(8)
                 return request(f'http://127.0.0.1:{port}/mcp', data, token)
             rpc('initialize', dict(protocolVersion='2025-03-26', capabilities={},
-                                   clientInfo=dict(name='local-team', version='0.8.0')))
+                                   clientInfo=dict(name='local-team', version='0.9.0')))
             rpc('notifications/initialized', {}, True)
 
             def call(action, **args):
@@ -99,7 +100,7 @@ def run(goal, *, engine=None, extra=(), progress=lambda stage: None):
         stats = []
         draft = previous = ''
         for i, (role, slot) in enumerate(steps):
-            model, agent = models[slot], agents[i]
+            model, agent = models[i if per_role else slot], agents[i]
             if role == 'Draft':
                 prompt = 'Draft a concise answer.'
             elif role == 'Review':

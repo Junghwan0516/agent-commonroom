@@ -104,7 +104,7 @@ def launch(room, goal, engine, use_ollama, extra=()):
         job = dict(status='running', model='Qwen + Gemma' if use_ollama else 'Qwen2.5',
                    step=0,limit=2+len(extra),stage='prepare',team=True)
         if hasattr(engine,'routes'):
-            job.update(model=' → '.join(engine.models), external=True)
+            job.update(model=' → '.join(engine.models), external=any(p!='ollama' for p,_,_ in engine.routes.values()))
         room.run = job
 
     def progress(stage):

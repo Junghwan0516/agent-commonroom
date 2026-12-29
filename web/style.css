@@ -28,3 +28,8 @@
 .specialists>div>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .specialists select{max-width:100%;padding:8px;border:1px solid #9ab8ac;border-radius:8px;font:inherit}
 .specialists button{padding:7px 12px}
+#providerDialog{width:min(650px,94vw);max-height:88vh;overflow:auto}
+#members [hidden]{display:none!important}
+#members label{display:block;min-width:0}
+#members input,#members select{width:100%;max-width:100%;box-sizing:border-box}
+#members .rolepick>*{flex-basis:190px}

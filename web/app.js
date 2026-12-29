@@ -122,8 +122,8 @@ function setupSpecialists(){
    const row=node('div'),role=node('select'),slot=node('select');
    role.setAttribute('aria-label','Role '+(i+1));slot.setAttribute('aria-label','Model '+(i+1));
    for(const [key,ko] of Object.entries(roles))role.add(new Option(key+' · '+ko,key));
-   slot.add(new Option('Draft model · 초안 모델','draft'));
-   slot.add(new Option('Review model · 검토 모델','review'));
+   slot.add(new Option('Local · 초안 모델','draft'));
+   slot.add(new Option('Local · 검토 모델','review'));
    role.value=item.role;slot.value=item.slot;
    role.onchange=()=>item.role=role.value;slot.onchange=()=>item.slot=slot.value;
    const up=node('button','↑'),remove=node('button','×');
@@ -139,41 +139,70 @@ function setupSpecialists(){
  draw();
 }
 function setupProviders(){
- const dialog=$('#providerDialog'),form=$('#providerForm');
- const open=node('button','GPT / Gemini · API');open.id='openAPI';
+ const dialog=$('#providerDialog'),form=$('#providerForm'),list=$('#members');
+ const open=node('button','Choose models · 모델별 연결');open.id='openAPI';
  $('.goal-footer').prepend(open);
- const providers=['openai','gemini'];
- function clearKeys(){for(const p of providers)$('#'+p+'Key').value='';}
+ const services={openai:'OpenAI GPT',gemini:'Google Gemini',claude:'Anthropic Claude',ollama:'Ollama · Local'};
+ const hints={openai:'gpt-4.1-mini',gemini:'gemini-2.5-flash',claude:'claude-sonnet-4-6'};
+ let rows=[],installed=[],loading=false;
+ const local=r=>r.service.value==='ollama';
+ const calls=()=>rows.filter(r=>!local(r)).length;
+ function clearKeys(){for(const r of rows)r.key.value='';}
  function sync(){
-  for(const p of providers){
-   const box=$('#'+p+'Box');
-   box.hidden=box.disabled=![$('#draftProvider').value,$('#reviewProvider').value].includes(p);
-   if(box.hidden)$('#'+p+'Key').value='';
-  }
+  const n=calls();
+  if(!n)$('#charges').textContent=language==='ko'?'로컬 실행 · 외부 API 호출 0회':'Local only · 0 external calls';
+  else $('#charges').textContent=language==='ko'
+   ?'외부 API 최대 '+n+'회 · 키 소유자에게 요금이 발생할 수 있습니다. 키는 이번 실행에만 사용합니다.'
+   :'Up to '+n+' external calls. Your API keys may be billed and are used for this run only.';
+  $('#submitAPI').disabled=rows.some(r=>local(r)&&!r.tag.value);
  }
- $('#draftProvider').onchange=$('#reviewProvider').onchange=sync;
- open.onclick=()=>{
-  const k=language==='ko';
-  if(!$('#goal').value.trim()){toast(k?'할 일을 먼저 입력하세요.':'Enter your task first.');$('#goal').focus();return;}
-  $('#providerHelp').textContent=k?'작업을 초안 서비스에, 작업과 초안을 검토 서비스에 보냅니다. 결과는 작업실 참여자와 공유됩니다.':'The writer receives your task. The reviewer receives the task and draft. Participants can read saved results.';
-  const count=2+specialists.length;
-  if(specialists.length){
-   const order=specialists.map(x=>x.role+' ('+x.slot+')').join(' → ');
-   $('#providerHelp').textContent='Draft → '+order+' → Review. '+(k?'각 단계에 작업과 초안, 직전 검토 의견이 전달됩니다. 작업실 참여자가 결과를 볼 수 있습니다.':'Each later step receives the task, draft and prior notes. Room members can read outputs.');
+ function tags(r){
+  r.tag.replaceChildren(...installed.map(m=>new Option(m,m)));
+  if(!installed.length)r.tag.add(new Option(loading?'Loading…':'Start Ollama · 로컬 모델 없음',''));
+  r.tag.value=installed.includes(r.saved)?r.saved:installed[0]||'';
+ }
+ function member(title,index){
+  const box=node('fieldset'),pair=node('div',undefined,'rolepick');
+  box.append(node('legend',(index+1)+' · '+title),pair);
+  const service=node('select'),model=node('input'),tag=node('select'),key=node('input');
+  const r={service,model,tag,key};rows.push(r);
+  for(const [id,name] of Object.entries(services))service.add(new Option(name,id));
+  service.value=index===0?'openai':index===specialists.length+1?'gemini':'ollama';
+  for(const [input,caption,parent] of [[service,'Provider · 서비스',pair],[model,'Model ID',pair],[tag,'Installed · 설치 모델',pair],[key,'API key · 개인 키',box]]){
+   const label=node('label',caption);label.append(input);parent.append(label);input.required=true;
+   input.setAttribute('aria-label',title+' '+caption);
   }
-  $('#charges').textContent=k?'최대 '+count+'회 호출하며 키 소유자에게 API 요금이 발생할 수 있습니다. 키는 이번 실행에만 사용합니다.':'Up to '+count+' requests may incur charges on your API accounts. Keys are used for this run only.';
-  sync();dialog.showModal();
+  key.type='password';key.autocomplete='off';key.maxLength=512;key.minLength=12;
+  model.maxLength=100;model.spellcheck=false;
+  service.onchange=()=>{
+   key.value='';model.value='';model.placeholder=hints[service.value]||'';
+   for(const input of [model,key])input.disabled=input.parentElement.hidden=local(r);
+   tag.disabled=tag.parentElement.hidden=!local(r);
+   if(local(r))tags(r);
+   sync();
+  };
+  tag.onchange=()=>{r.saved=tag.value;sync()};
+  service.onchange();list.append(box);
+ }
+ open.onclick=async()=>{
+  if(!$('#goal').value.trim()){toast(language==='ko'?'할 일을 먼저 입력하세요.':'Enter your task first.');$('#goal').focus();return;}
+  $('#providerHelp').textContent=language==='ko'
+   ?'각 역할에 서비스와 모델을 지정하세요. Ollama는 이 컴퓨터에서 실행합니다. 선택한 서비스에 작업, 초안과 직전 의견이 단계별로 전달됩니다. 작업실 참여자는 결과를 볼 수 있습니다.'
+   :'Choose a service and model per role. Ollama runs locally. Each selected service receives the task and, when available, the draft and previous notes. Room members can read results.';
+  clearKeys();list.replaceChildren();rows=[];installed=[];loading=true;
+  ['Draft · 초안',...specialists.map(s=>s.role),'Review · 검토'].forEach(member);
+  dialog.showModal();dialog.scrollTop=0;
+  try{installed=(await api('local-models',{})).models;}catch{installed=[];}
+  loading=false;rows.filter(local).forEach(tags);sync();
  };
  $('#cancelAPI').onclick=()=>dialog.close();
  dialog.addEventListener('close',clearKeys);
  window.addEventListener('pagehide',clearKeys);
  form.onsubmit=async event=>{
   event.preventDefault();
-  const payload={goal:$('#goal').value.trim(),mode:'api',confirm_api:true,specialists,confirmed_calls:2+specialists.length,draft:$('#draftProvider').value,review:$('#reviewProvider').value};
-  for(const p of new Set([payload.draft,payload.review])){
-   payload[p+'_model']=$('#'+p+'Model').value.trim();
-   payload[p+'_key']=$('#'+p+'Key').value.trim();
-  }
+  const members=rows.map(r=>local(r)?{provider:'ollama',model:r.tag.value}:
+   {provider:r.service.value,model:r.model.value.trim(),key:r.key.value.trim()});
+  const payload={goal:$('#goal').value.trim(),mode:'api',confirm_api:true,specialists,confirmed_calls:calls(),members};
   clearKeys();dialog.close();open.disabled=true;
   try{await api('team-start',payload);switchTab('conversation');await refresh();}
   catch(e){toast(e.message);open.disabled=false;}

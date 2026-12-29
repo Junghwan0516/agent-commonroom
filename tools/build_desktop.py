@@ -23,7 +23,7 @@ def main():
     from package_engine import bundle
     bundle(package/'engine', system)
     shutil.copy2(ROOT/'LICENSE',package/'LICENSE.txt')
-    (package/'START-HERE.txt').write_text('''Commonroom desktop server — v0.8.0 preview
+    (package/'START-HERE.txt').write_text('''Commonroom desktop server — v0.9.0 preview
 
 No separate Python installation required. Extract the entire ZIP first.
 Windows: open Commonroom.exe. macOS: open Start Commonroom.command.
@@ -47,7 +47,7 @@ Ollama is optional. Model files live in the data directory. A public example ins
 
 Select Review Lab, then 02 · Fewer builds for the new offline case.
 Open Artifacts and choose Open in Review Lab for offline review.
-GPT / Gemini is optional. External API calls may bill your API accounts.
+Choose models: select local Ollama or enter your own OpenAI, Gemini or Claude key for each role. External API calls may bill your API accounts.
 
 Temporary MCP session: Commonroom --stdio
 Two-model task: Commonroom --local-team
