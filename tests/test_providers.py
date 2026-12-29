@@ -87,6 +87,26 @@ class DesktopTests(unittest.TestCase):
             self.api('/review.html?case=unknown')
         self.assertEqual(error.exception.code,404)
 
+    def test_eight_agents_and_confirmation(self):
+        rows=[dict(role='Critic',slot='review') for _ in range(6)]
+        settings=dict(SETTINGS,specialists=rows)
+        def fake(host,path,headers,payload):
+            if host=='api.openai.com':
+                return dict(status='completed',output=[dict(type='message',content=[dict(type='output_text',text='draft')])])
+            return dict(candidates=[dict(finishReason='STOP',content=dict(parts=[dict(text='specialist note')]))])
+        with patch('provider_team.post',side_effect=fake) as send:
+            for bad in [settings,dict(settings,confirmed_calls=7),dict(settings,specialists=rows*2,confirmed_calls=14)]:
+                with self.assertRaises(HTTPError):
+                    self.api('/api/team-start',bad)
+            send.assert_not_called()
+            self.api('/api/team-start',dict(settings,confirmed_calls=8))
+            state=self.wait()
+            self.assertEqual(state['run']['status'],'complete')
+            self.assertEqual(send.call_count,8)
+            self.assertIn('specialist note',str(send.call_args.args[-1]))
+            self.assertEqual(len(state['artifacts']),8)
+            self.assertEqual(len(self.api('/api/review-pair',{'task':1})['artifacts']),2)
+
     def test_one_key_and_no_retry_or_key_in_errors(self):
         data={**SETTINGS,'review':'openai'}
         del data['gemini_key']

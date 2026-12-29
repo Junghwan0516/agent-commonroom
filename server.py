@@ -285,19 +285,22 @@ def make_handler(room, human_token, port, public_origin=None, *, api_only=False,
                             raise ValueError('Choose one draft and one review')
                         return {'format':'commonroom/1','artifacts':[dict(row) for row in rows]}
                 import quick_team
+                extra = quick_team.local_team.specialists(data.get('specialists', []))
                 if action == 'team-start' and data.get('mode') == 'api':
                     from provider_team import ProviderTeam
-                    return quick_team.launch(room, data.get('goal'), ProviderTeam(data), False)
+                    if extra and data.get('confirmed_calls') != 2+len(extra):
+                        raise ValueError('Confirm the number of API calls')
+                    return quick_team.launch(room, data.get('goal'), ProviderTeam(data), False, extra)
                 engine = quick_team.Engine(desktop_dir / 'models')
                 if action == 'team-info':
                     return {'ollama': quick_team.ollama_ready(), 'bundled': engine.exe.is_file(),
                             'missing': engine.missing()}
                 if data.get('mode') == 'ollama':
-                    return quick_team.launch(room, data.get('goal'), engine, True)
+                    return quick_team.launch(room, data.get('goal'), engine, True, extra)
                 if (data.get('mode') != 'compact' or not engine.exe.is_file()
                         or engine.missing() > data.get('download_bytes', 0)):
                     raise ValueError('Refresh to check model download size')
-                return quick_team.launch(room, data.get('goal'), engine, False)
+                return quick_team.launch(room, data.get('goal'), engine, False, extra)
             if action == 'read':
                 if data:
                     return room.history(data)

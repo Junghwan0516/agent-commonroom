@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- Add, reorder and remove up to six specialists between draft and review on desktop. Each uses the draft or review model.
+- Keep every response in Artifacts and compare the draft and final review in Review Lab.
+- Show the maximum number of API calls before starting. Local models remain the default.
+
 ## 0.7.1
 
 - Open Review Lab → 02 · Fewer builds to compare two hypothetical logs and recorded Qwen and Gemma answers offline. Thanks to @Raahym for the question in #3.

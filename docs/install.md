@@ -18,7 +18,7 @@ Your phone cannot run the bundled Python server or a desktop Ollama instance jus
 
 ## Desktop downloads
 
-Download the matching portable ZIP from [v0.7.1](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.7.1). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
+Download the matching portable ZIP from [v0.8.0](https://github.com/Junghwan0516/agent-commonroom/releases/tag/v0.8.0). Each package bundles Python; users do not need a separate Python installation. Extract the **entire** directory before launching:
 
 | Platform | Start |
 | --- | --- |
@@ -59,7 +59,7 @@ The desktop app defaults to local generation. Type a task first, then open **GPT
 - [OpenAI API keys](https://platform.openai.com/api-keys) work with the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create). The adapter sends `store: false`.
 - [Google AI Studio keys](https://aistudio.google.com/apikey) work with [Gemini generateContent](https://ai.google.dev/api/generate-content).
 
-Click **Run API** only if you accept provider charges and data processing. Each run sends the task to the writer and the task plus the draft to the reviewer, with short instructions. Maximum two requests, each capped at 2,048 output tokens. No automatic retry. Stop cannot undo an already submitted request or its cost. The app retains no keys for later runs. A 401 or 403 usually calls for checking credentials and permissions, a 404 for checking the model ID, and a 429 for checking limits. Provider access varies by account.
+Click **Run API** only if you accept provider charges and data processing. Each run sends the task to the writer and the task plus the draft to the reviewer, with short instructions. Additional roles also receive the task, draft and up to 4,000 characters of the previous notes. Maximum eight requests (one per role), each capped at 2,048 output tokens. No automatic retry. Stop cannot undo an already submitted request or its cost. The app retains no keys for later runs. A 401 or 403 usually calls for checking credentials and permissions, a 404 for checking the model ID, and a 429 for checking limits. Provider access varies by account.
 
 ## Review a saved pair
 

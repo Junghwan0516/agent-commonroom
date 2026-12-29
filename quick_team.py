@@ -94,7 +94,7 @@ class Engine:
         return dict(done=True,message=dict(content=body))
 
 
-def launch(room, goal, engine, use_ollama):
+def launch(room, goal, engine, use_ollama, extra=()):
     if not isinstance(goal,str) or not 1 <= len(goal.strip()) <= 4000:
         raise ValueError('Enter a task of 1–4000 characters')
     with room.lock:
@@ -102,7 +102,7 @@ def launch(room, goal, engine, use_ollama):
             raise ValueError('Another run is active')
         room.cancel.clear()
         job = dict(status='running', model='Qwen + Gemma' if use_ollama else 'Qwen2.5',
-                   step=0,limit=2,stage='prepare',team=True)
+                   step=0,limit=2+len(extra),stage='prepare',team=True)
         if hasattr(engine,'routes'):
             job.update(model=' → '.join(engine.models), external=True)
         room.run = job
@@ -111,13 +111,13 @@ def launch(room, goal, engine, use_ollama):
         with room.lock:
             if room.cancel.is_set():
                 raise InterruptedError()
-            job.update(stage=stage,step=int(stage=='review'))
+            job.update(stage=stage,step=job['step']+int(stage=='review'))
 
     def work():
         try:
             if not use_ollama:
                 engine.prepare(progress)
-            result = local_team.run(goal,engine=None if use_ollama else engine,progress=progress)
+            result = local_team.run(goal,engine=None if use_ollama else engine,progress=progress,extra=extra)
             with room.lock, room.db:
                 progress('save')
                 db = room.db
@@ -129,7 +129,7 @@ def launch(room, goal, engine, use_ollama):
                                (row['title'],row['body'],row['author'],row['created'],task,row['sha256']))
                     db.execute('INSERT INTO messages(author,body,created) VALUES(?,?,?)',
                                (row['author'],row['body'],row['created']))
-                job.update(status='complete',stage='complete',step=2,task_id=task)
+                job.update(status='complete',stage='complete',step=job['limit'],task_id=task)
         except Exception as error:
             with room.lock:
                 job.update(status='stopped' if room.cancel.is_set() else 'failed',

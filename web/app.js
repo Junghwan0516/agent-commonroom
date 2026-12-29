@@ -54,7 +54,7 @@ $('#run').onclick=async()=>{if(!live)return replay();
   if(!goal){$('#goal').focus();return;}
   $('#run').disabled=true;
   try{
-   await api('team-start',{goal,mode:team.ollama?'ollama':'compact',download_bytes:team.missing});
+   await api('team-start',{goal,mode:team.ollama?'ollama':'compact',download_bytes:team.missing,specialists});
    switchTab('conversation');await refresh();
   }catch(e){toast(e.message);$('#run').disabled=false;}
   return;
@@ -90,25 +90,53 @@ $('#historyexport').onclick=()=>{if(historyPage)save('commonroom-history-page.js
 function teamView(){
  const k=language==='ko', j=state.run, active=j?.status==='running';
  if($('#openAPI'))$('#openAPI').disabled=active;
+ if($('#specialists'))$('#specialists').hidden=active||!useTeam;
  const mb=Math.ceil(team.missing/1000000);
  $('#teaminfo').hidden=!useTeam;
  $('#teamtoggle').hidden=!state.model||active;
- $('#teamtoggle').textContent=useTeam?(k?'기존 단일 모델 모드':'Single model'):(k?'두 AI로 전환':'Two assistants');
+ $('#teamtoggle').textContent=useTeam?(k?'기존 단일 모델 모드':'Single model'):(k?'팀 모드로 전환':'Team mode');
  $('#teamnames').textContent=team.ollama?'Qwen 3 8B → Gemma 3 12B':'Qwen 2.5 0.5B → Qwen 2.5 1.5B';
  $('#teamhint').textContent=(k?'이 컴퓨터에서 초안 작성과 검토를 진행합니다.':'Draft and review run on this computer.')+
   (mb?' '+(k?'최초 모델 다운로드 약 ':'First download about ')+mb+' MB · Hugging Face':'');
  $('#goal').maxLength=useTeam?4000:8000;
- $('#goal').placeholder=k?'두 AI에게 맡길 작업을 입력하세요':'What should the two assistants work on?';
+ $('#goal').placeholder=k?'AI 팀에게 맡길 작업을 입력하세요':'What should your team work on?';
  $('#run').disabled=active;$('#stop').hidden=!active;
  if(!useTeam)return;
  $('#run').textContent=active?(k?'작업 중…':'Working…'):mb?(k?'다운로드 후 실행':'Download & run'):(k?'AI 팀 실행':'Run AI team');
  if(!j)return;
- const steps={prepare:k?'준비 중':'Preparing',verify:k?'파일 확인 중':'Checking files',draft:k?'1/2 초안 작성 중':'1/2 Writing draft',review:k?'2/2 검토 중':'2/2 Reviewing',save:k?'저장 중':'Saving'};
+ const steps={prepare:k?'준비 중':'Preparing',verify:k?'파일 확인 중':'Checking files',draft:k?'초안 작성 중':'Writing draft',review:k?'검토 중':'Reviewing',save:k?'저장 중':'Saving'};
  const finished={complete:k?'완료 · 대화와 결과물에서 확인하세요':'Ready · see Conversation and Artifacts',stopped:k?'중단됨':'Stopped',failed:(k?'실패 · 인터넷, 저장 공간, 메모리를 확인한 뒤 다시 실행하세요. ':'Failed · check connection, storage and RAM, then retry. ')+(j.error||'')};
  if(j.external&&j.status==='failed'){
   $('#runstatus').textContent=(k?'API 실행 실패 · 키, 모델 ID, 할당량 확인 · ':'API failed · check key, model ID and quota · ')+j.error;return;
  }
- $('#runstatus').textContent=active?(steps[j.stage]||j.stage||j.model):finished[j.status];
+ $('#runstatus').textContent=active?((['draft','review'].includes(j.stage)?(j.step+1)+'/'+j.limit+' · ':'')+ (steps[j.stage]||j.stage||j.model)):finished[j.status];
+}
+const specialists=[];
+function setupSpecialists(){
+ const panel=node('div',undefined,'specialists'),list=node('div'),add=node('button','＋ Add AI · AI 추가');
+ panel.id='specialists';panel.append(list,add);$('#teaminfo').after(panel);
+ const roles={Evidence:'근거 확인',Critic:'반론',Editor:'편집',Planner:'계획',Analyst:'수치 분석',Translator:'번역'};
+ function draw(){
+  list.replaceChildren();
+  for(const [i,item] of specialists.entries()){
+   const row=node('div'),role=node('select'),slot=node('select');
+   role.setAttribute('aria-label','Role '+(i+1));slot.setAttribute('aria-label','Model '+(i+1));
+   for(const [key,ko] of Object.entries(roles))role.add(new Option(key+' · '+ko,key));
+   slot.add(new Option('Draft model · 초안 모델','draft'));
+   slot.add(new Option('Review model · 검토 모델','review'));
+   role.value=item.role;slot.value=item.slot;
+   role.onchange=()=>item.role=role.value;slot.onchange=()=>item.slot=slot.value;
+   const up=node('button','↑'),remove=node('button','×');
+   up.disabled=i===0;up.setAttribute('aria-label','Move up '+(i+1));remove.setAttribute('aria-label','Remove '+(i+1));
+   up.onclick=()=>{specialists.splice(i-1,0,...specialists.splice(i,1));draw()};
+   remove.onclick=()=>{specialists.splice(i,1);draw()};
+   row.append(node('strong',String(i+1)),role,slot,up,remove);list.append(row);
+  }
+  add.disabled=specialists.length===6;
+  add.textContent='＋ Add AI · AI 추가  ('+(specialists.length+2)+'/8)';
+ }
+ add.onclick=()=>{specialists.push({role:Object.keys(roles)[specialists.length],slot:'review'});draw()};
+ draw();
 }
 function setupProviders(){
  const dialog=$('#providerDialog'),form=$('#providerForm');
@@ -128,7 +156,12 @@ function setupProviders(){
   const k=language==='ko';
   if(!$('#goal').value.trim()){toast(k?'할 일을 먼저 입력하세요.':'Enter your task first.');$('#goal').focus();return;}
   $('#providerHelp').textContent=k?'작업을 초안 서비스에, 작업과 초안을 검토 서비스에 보냅니다. 결과는 작업실 참여자와 공유됩니다.':'The writer receives your task. The reviewer receives the task and draft. Participants can read saved results.';
-  $('#charges').textContent=k?'최대 2회 호출하며 키 소유자에게 API 요금이 발생할 수 있습니다. 키는 이번 실행에만 사용합니다.':'Up to two requests may incur charges on your API accounts. Keys are used for this run only.';
+  const count=2+specialists.length;
+  if(specialists.length){
+   const order=specialists.map(x=>x.role+' ('+x.slot+')').join(' → ');
+   $('#providerHelp').textContent='Draft → '+order+' → Review. '+(k?'각 단계에 작업과 초안, 직전 검토 의견이 전달됩니다. 작업실 참여자가 결과를 볼 수 있습니다.':'Each later step receives the task, draft and prior notes. Room members can read outputs.');
+  }
+  $('#charges').textContent=k?'최대 '+count+'회 호출하며 키 소유자에게 API 요금이 발생할 수 있습니다. 키는 이번 실행에만 사용합니다.':'Up to '+count+' requests may incur charges on your API accounts. Keys are used for this run only.';
   sync();dialog.showModal();
  };
  $('#cancelAPI').onclick=()=>dialog.close();
@@ -136,7 +169,7 @@ function setupProviders(){
  window.addEventListener('pagehide',clearKeys);
  form.onsubmit=async event=>{
   event.preventDefault();
-  const payload={goal:$('#goal').value.trim(),mode:'api',confirm_api:true,draft:$('#draftProvider').value,review:$('#reviewProvider').value};
+  const payload={goal:$('#goal').value.trim(),mode:'api',confirm_api:true,specialists,confirmed_calls:2+specialists.length,draft:$('#draftProvider').value,review:$('#reviewProvider').value};
   for(const p of new Set([payload.draft,payload.review])){
    payload[p+'_model']=$('#'+p+'Model').value.trim();
    payload[p+'_key']=$('#'+p+'Key').value.trim();
@@ -150,7 +183,7 @@ async function detectTeam(){
  if(!local||!live||state.self_id!=='human')return;
  try{
   const info=await api('team-info',{});
-  if($('#providerDialog')){setupProviders();$('.lab-link').textContent='Review Lab · AI 답변 검토';}
+  if($('#providerDialog')){setupProviders();setupSpecialists();$('.lab-link').textContent='Review Lab · AI 답변 검토';}
   if(!info.ollama&&!info.bundled){if(!state.model)$('#run').hidden=true;return;}
   team={...info,missing:info.ollama?0:info.missing};useTeam=true;
   $('.download-panel').hidden=true;

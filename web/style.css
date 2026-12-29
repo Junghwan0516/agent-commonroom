@@ -23,3 +23,8 @@
 #providerForm fieldset{border:1px solid #cadad4;border-radius:12px;margin:10px 0;min-width:0}
 #providerForm input{margin:5px 0;padding:9px;font-size:1rem}#providerForm p{font-size:.9rem}
 #providerForm legend{font-weight:700}#charges{background:#fff3de;padding:10px;border-radius:8px}
+
+.specialists{margin:10px 0}
+.specialists>div>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.specialists select{max-width:100%;padding:8px;border:1px solid #9ab8ac;border-radius:8px;font:inherit}
+.specialists button{padding:7px 12px}
